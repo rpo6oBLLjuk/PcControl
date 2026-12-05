@@ -2,7 +2,7 @@ services:
   homeassistant:
     container_name: homeassistant
     image: ghcr.io/home-assistant/home-assistant:stable
-    restart: unless-stopped
+    restart: always
     environment:
       TZ: Europe/Moscow
     ports:

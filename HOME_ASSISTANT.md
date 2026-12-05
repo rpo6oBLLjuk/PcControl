@@ -44,7 +44,7 @@ docker compose up -d
 
 В `secrets.yaml` замените `REPLACE_WITH_THE_SAME_API_TOKEN` на тот же токен, который задан для `PcControl.Service`.
 
-Контейнер использует политику `restart: unless-stopped`, поэтому Docker Desktop восстановит Home Assistant после перезапуска.
+Контейнер использует политику `restart: always`, поэтому Docker Desktop восстановит Home Assistant после перезапуска.
 
 Откройте Home Assistant по адресу `http://localhost:8123`.
 

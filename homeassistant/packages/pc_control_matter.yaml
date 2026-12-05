@@ -1,0 +1,98 @@
+# Local Matter entities. The existing REST commands retain the API credentials.
+# Yandex accepts dimmable lights, but not a general-purpose Matter volume control.
+template:
+  - light:
+      - name: "Громкость компьютера"
+        default_entity_id: light.pc_control_matter_volume
+        unique_id: pc_control_matter_volume
+        icon: mdi:volume-high
+        availability: "{{ has_value('sensor.pc_control_audio') }}"
+        state: >-
+          {{ not (state_attr('sensor.pc_control_audio', 'isMuted') | bool(false))
+             and states('sensor.pc_control_audio') | int(0) > 0 }}
+        level: "{{ (states('sensor.pc_control_audio') | int(0) * 255 / 100) | round(0) | int }}"
+        turn_on:
+          - action: rest_command.pc_control_set_mute
+            data:
+              is_muted: false
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pc_control_audio
+        turn_off:
+          - action: rest_command.pc_control_set_mute
+            data:
+              is_muted: true
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pc_control_audio
+        set_level:
+          - action: rest_command.pc_control_set_volume
+            data:
+              volume: "{{ (brightness | int(0) * 100 / 255) | round(0) | int }}"
+          - action: rest_command.pc_control_set_mute
+            data:
+              is_muted: false
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pc_control_audio
+    switch:
+      - name: "Без звука на компьютере"
+        default_entity_id: switch.pc_control_matter_mute
+        unique_id: pc_control_matter_mute
+        icon: mdi:volume-off
+        availability: "{{ has_value('sensor.pc_control_audio') }}"
+        state: "{{ state_attr('sensor.pc_control_audio', 'isMuted') | bool(false) }}"
+        turn_on:
+          - action: rest_command.pc_control_set_mute
+            data:
+              is_muted: true
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pc_control_audio
+        turn_off:
+          - action: rest_command.pc_control_set_mute
+            data:
+              is_muted: false
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pc_control_audio
+
+script:
+  pc_control_matter_headphones:
+    alias: "Наушники компьютера"
+    icon: mdi:headphones
+    mode: single
+    sequence:
+      - action: rest_command.pc_control_select_audio_device
+        data:
+          alias: headphones
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_audio
+
+  pc_control_matter_speakers:
+    alias: "Колонки компьютера"
+    icon: mdi:speaker
+    mode: single
+    sequence:
+      - action: rest_command.pc_control_select_audio_device
+        data:
+          alias: speakers
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_audio
+
+  pc_control_matter_shutdown:
+    alias: "Выключение компьютера"
+    icon: mdi:power
+    mode: single
+    sequence:
+      # Preserve the delay configured on the existing Home Assistant dashboard.
+      - action: script.pc_control_shutdown
+
+  pc_control_matter_cancel_shutdown:
+    alias: "Отмена выключения компьютера"
+    icon: mdi:close-circle-outline
+    mode: single
+    sequence:
+      - action: rest_command.pc_control_cancel_shutdown
