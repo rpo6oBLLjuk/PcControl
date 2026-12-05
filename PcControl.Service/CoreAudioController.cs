@@ -8,18 +8,12 @@ namespace PcControl.Service;
 public sealed class CoreAudioController(IOptions<ServiceOptions> options) : IAudioController
 {
     private readonly IReadOnlyDictionary<string, string> _aliases = options.Value.AudioAliases;
+    private readonly AudioDeviceSnapshotCache _deviceCache = new(TimeProvider.System, TimeSpan.FromSeconds(5));
 
     public AudioStatus GetStatus()
     {
         using var enumerator = new MMDeviceEnumerator();
-        var devices = enumerator
-            .EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active)
-            .Select(device => new AudioDeviceInfo(
-                device.ID,
-                device.FriendlyName,
-                false,
-                FindAlias(device.ID, device.FriendlyName)))
-            .ToList();
+        var devices = _deviceCache.GetOrRefresh(() => DiscoverDevices(enumerator));
 
         string? defaultDeviceId = null;
         var volumePercent = 0;
@@ -36,11 +30,11 @@ public sealed class CoreAudioController(IOptions<ServiceOptions> options) : IAud
         {
         }
 
-        devices = devices
+        var currentDevices = devices
             .Select(device => device with { IsDefault = device.Id == defaultDeviceId })
             .ToList();
 
-        return new AudioStatus(devices, defaultDeviceId, volumePercent, isMuted);
+        return new AudioStatus(currentDevices, defaultDeviceId, volumePercent, isMuted);
     }
 
     public void SetVolume(int volumePercent)
@@ -77,10 +71,30 @@ public sealed class CoreAudioController(IOptions<ServiceOptions> options) : IAud
         }
 
         var policyConfig = (IPolicyConfig)new PolicyConfigClient();
-        Marshal.ThrowExceptionForHR(policyConfig.SetDefaultEndpoint(deviceId, ERole.Console));
-        Marshal.ThrowExceptionForHR(policyConfig.SetDefaultEndpoint(deviceId, ERole.Multimedia));
-        Marshal.ThrowExceptionForHR(policyConfig.SetDefaultEndpoint(deviceId, ERole.Communications));
-        Marshal.ReleaseComObject(policyConfig);
+        try
+        {
+            Marshal.ThrowExceptionForHR(policyConfig.SetDefaultEndpoint(deviceId, ERole.Console));
+            Marshal.ThrowExceptionForHR(policyConfig.SetDefaultEndpoint(deviceId, ERole.Multimedia));
+            Marshal.ThrowExceptionForHR(policyConfig.SetDefaultEndpoint(deviceId, ERole.Communications));
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(policyConfig);
+        }
+    }
+
+    private IReadOnlyList<AudioDeviceInfo> DiscoverDevices(MMDeviceEnumerator enumerator)
+    {
+        var devices = new List<AudioDeviceInfo>();
+        foreach (var endpoint in enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
+        {
+            using var device = endpoint;
+            var id = device.ID;
+            var name = device.FriendlyName;
+            devices.Add(new AudioDeviceInfo(id, name, false, FindAlias(id, name)));
+        }
+
+        return devices.AsReadOnly();
     }
 
     private static int ToPercent(float scalar) =>

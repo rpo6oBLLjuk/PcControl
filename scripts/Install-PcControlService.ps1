@@ -14,15 +14,25 @@ $publishDirectory = Join-Path $root "publish\PcControl.Service"
 $serviceName = 'PcControl.Service'
 $serviceExecutable = Join-Path $publishDirectory 'PcControl.Service.exe'
 
-if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) {
-    Stop-Service -Name $serviceName -Force -ErrorAction SilentlyContinue
-}
-
+$stagingDirectory = Join-Path $env:LOCALAPPDATA ('Temp\opencode\pccontrol-service-' + [guid]::NewGuid().ToString('N'))
 dotnet publish $project `
     --configuration $Configuration `
     --runtime $Runtime `
     --self-contained false `
-    --output $publishDirectory
+    --output $stagingDirectory
+
+if ($LASTEXITCODE -ne 0) { throw 'Service publication failed; the running service was left untouched.' }
+if (-not (Test-Path (Join-Path $stagingDirectory 'PcControl.Service.exe'))) {
+    throw 'Published service executable was not found in the staging directory.'
+}
+if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) {
+    Stop-Service -Name $serviceName -ErrorAction Stop
+    (Get-Service -Name $serviceName).WaitForStatus('Stopped', (New-TimeSpan -Seconds 30))
+}
+New-Item -ItemType Directory -Path $publishDirectory -Force | Out-Null
+Get-ChildItem -LiteralPath $stagingDirectory -File | Where-Object {
+    $_.Name -notlike 'appsettings*.json' -or -not (Test-Path (Join-Path $publishDirectory $_.Name))
+} | Copy-Item -Destination $publishDirectory -Force
 
 if (-not (Test-Path $serviceExecutable)) {
     throw "Published service executable was not found: $serviceExecutable"
@@ -31,6 +41,7 @@ if (-not (Test-Path $serviceExecutable)) {
 $binaryPath = '"{0}"' -f $serviceExecutable
 if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) {
     sc.exe config $serviceName binPath= $binaryPath start= auto | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Could not configure the Windows service.' }
 } else {
     New-Service `
         -Name $serviceName `
@@ -41,5 +52,6 @@ if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) {
 }
 
 sc.exe failure $serviceName reset= 86400 actions= restart/60000/restart/60000/restart/60000 | Out-Host
+if ($LASTEXITCODE -ne 0) { throw 'Could not configure service recovery.' }
 Start-Service -Name $serviceName
 Get-Service -Name $serviceName

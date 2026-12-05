@@ -12,53 +12,90 @@ template:
              and states('sensor.pc_control_audio') | int(0) > 0 }}
         level: "{{ (states('sensor.pc_control_audio') | int(0) * 255 / 100) | round(0) | int }}"
         turn_on:
-          - action: rest_command.pc_control_set_mute
-            data:
-              is_muted: false
-          - action: homeassistant.update_entity
+          - action: script.turn_on
             target:
-              entity_id: sensor.pc_control_audio
+              entity_id: script.pc_control_audio_command
+            data:
+              variables:
+                operation: mute
+                is_muted: false
         turn_off:
-          - action: rest_command.pc_control_set_mute
-            data:
-              is_muted: true
-          - action: homeassistant.update_entity
+          - action: script.turn_on
             target:
-              entity_id: sensor.pc_control_audio
+              entity_id: script.pc_control_audio_command
+            data:
+              variables:
+                operation: mute
+                is_muted: true
         set_level:
-          - action: rest_command.pc_control_set_volume
-            data:
-              volume: "{{ (brightness | int(0) * 100 / 255) | round(0) | int }}"
-          - action: rest_command.pc_control_set_mute
-            data:
-              is_muted: false
-          - action: homeassistant.update_entity
+          - action: script.turn_on
             target:
-              entity_id: sensor.pc_control_audio
+              entity_id: script.pc_control_audio_command
+            data:
+              variables:
+                operation: volume
+                volume: "{{ (brightness | int(0) * 100 / 255) | round(0) | int }}"
 script:
-  pc_control_matter_headphones:
-    alias: "Наушники компьютера"
-    icon: mdi:headphones
-    mode: single
+  # Template-light actions are single-run internally. Enqueue promptly so a
+  # second Matter command is accepted while REST/state refresh is in progress.
+  pc_control_audio_command:
+    alias: "PcControl audio command queue"
+    mode: queued
+    max: 100
     sequence:
-      - action: rest_command.pc_control_select_audio_device
-        data:
-          alias: headphones
+      - choose:
+          - conditions: "{{ operation == 'volume' }}"
+            sequence:
+              - action: rest_command.pc_control_set_volume
+                data:
+                  volume: "{{ volume | int }}"
+              - action: rest_command.pc_control_set_mute
+                data:
+                  is_muted: false
+          - conditions: "{{ operation == 'mute' }}"
+            sequence:
+              - action: rest_command.pc_control_set_mute
+                data:
+                  is_muted: "{{ is_muted | bool }}"
+          - conditions: "{{ operation == 'device' }}"
+            sequence:
+              - action: rest_command.pc_control_select_audio_device
+                data:
+                  alias: "{{ output_alias }}"
+        default:
+          - stop: "Unsupported PcControl audio operation"
+            error: true
       - action: homeassistant.update_entity
         target:
           entity_id: sensor.pc_control_audio
 
+  pc_control_matter_headphones:
+    alias: "Наушники компьютера"
+    icon: mdi:headphones
+    mode: queued
+    max: 100
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_audio_command
+        data:
+          variables:
+            operation: device
+            output_alias: headphones
+
   pc_control_matter_speakers:
     alias: "Колонки компьютера"
     icon: mdi:speaker
-    mode: single
+    mode: queued
+    max: 100
     sequence:
-      - action: rest_command.pc_control_select_audio_device
-        data:
-          alias: speakers
-      - action: homeassistant.update_entity
+      - action: script.turn_on
         target:
-          entity_id: sensor.pc_control_audio
+          entity_id: script.pc_control_audio_command
+        data:
+          variables:
+            operation: device
+            output_alias: speakers
 
   pc_control_matter_shutdown:
     alias: "Выключение компьютера"

@@ -28,17 +28,42 @@ try {
     try { $ownsMutex = $mutex.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { exit 0 }
-    & $nodeExecutable --import $networkFixUrl $bridgeExecutable `
-        --homedir (Join-Path $RuntimeDirectory 'data') `
-        --bridge `
-        --mdnsinterface $InterfaceName `
-        --frontend 8283 `
-        --bind 127.0.0.1 `
-        --port 5540 `
-        --novirtual `
-        --no-ansi `
-        --filelogger @diagnosticArguments
-    $bridgeExitCode = $LASTEXITCODE
+    $nodeArguments = @(
+        '--import', $networkFixUrl, $bridgeExecutable,
+        '--homedir', (Join-Path $RuntimeDirectory 'data'), '--bridge',
+        '--mdnsinterface', $InterfaceName, '--frontend', '8283',
+        '--bind', '127.0.0.1', '--port', '5540', '--novirtual',
+        '--no-ansi', '--filelogger'
+    ) + $diagnosticArguments
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $nodeExecutable
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.WorkingDirectory = $RuntimeDirectory
+    # Windows command-line quoting also handles spaces and trailing backslashes.
+    $startInfo.Arguments = ($nodeArguments | ForEach-Object {
+        $quoted = [regex]::Replace([string]$_, '(\\*)"', '$1$1\"')
+        '"' + [regex]::Replace($quoted, '(\\+)$', '$1$1') + '"'
+    }) -join ' '
+    $stdout = [IO.File]::Open((Join-Path $RuntimeDirectory 'stdout.log'), 'Create', 'Write', 'ReadWrite')
+    $stderr = [IO.File]::Open((Join-Path $RuntimeDirectory 'stderr.log'), 'Create', 'Write', 'ReadWrite')
+    $process = New-Object Diagnostics.Process
+    try {
+        $process.StartInfo = $startInfo
+        if (-not $process.Start()) { throw 'Could not start Matterbridge.' }
+        $copyOutput = $process.StandardOutput.BaseStream.CopyToAsync($stdout)
+        $copyError = $process.StandardError.BaseStream.CopyToAsync($stderr)
+        $process.WaitForExit()
+        [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($copyOutput, $copyError))
+        $bridgeExitCode = $process.ExitCode
+    }
+    finally {
+        $process.Dispose()
+        $stdout.Dispose()
+        $stderr.Dispose()
+    }
 }
 finally {
     if ($ownsMutex) { $mutex.ReleaseMutex() }
