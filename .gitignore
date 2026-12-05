@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+
+homeassistant/configuration.yaml
+homeassistant/secrets.yaml
+homeassistant/.storage/
+homeassistant/home-assistant.log

@@ -1,0 +1,13 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Moscow
+    ports:
+      - "8123:8123"
+    volumes:
+      - ./homeassistant:/config
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

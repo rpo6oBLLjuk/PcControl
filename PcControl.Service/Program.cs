@@ -1,0 +1,22 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using PcControl.Core;
+using PcControl.Service;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseWindowsService(options => options.ServiceName = "PcControl Service");
+builder.Services.Configure<ServiceOptions>(builder.Configuration.GetSection(ServiceOptions.SectionName));
+builder.Services.AddSingleton<IComputerStatusProvider, ComputerStatusProvider>();
+builder.Services.AddSingleton<IAudioController, CoreAudioController>();
+builder.Services.AddSingleton<IShutdownController, ShutdownController>();
+builder.Services.AddHostedService<Worker>();
+builder.Services.AddHostedService<PipeServer>();
+
+var options = builder.Configuration
+    .GetSection(ServiceOptions.SectionName)
+    .Get<ServiceOptions>() ?? new ServiceOptions();
+
+builder.WebHost.UseUrls(options.ApiUrl);
+var app = builder.Build();
+app.MapServiceApi(options);
+await app.RunAsync();
