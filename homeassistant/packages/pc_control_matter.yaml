@@ -35,28 +35,6 @@ template:
           - action: homeassistant.update_entity
             target:
               entity_id: sensor.pc_control_audio
-    switch:
-      - name: "Без звука на компьютере"
-        default_entity_id: switch.pc_control_matter_mute
-        unique_id: pc_control_matter_mute
-        icon: mdi:volume-off
-        availability: "{{ has_value('sensor.pc_control_audio') }}"
-        state: "{{ state_attr('sensor.pc_control_audio', 'isMuted') | bool(false) }}"
-        turn_on:
-          - action: rest_command.pc_control_set_mute
-            data:
-              is_muted: true
-          - action: homeassistant.update_entity
-            target:
-              entity_id: sensor.pc_control_audio
-        turn_off:
-          - action: rest_command.pc_control_set_mute
-            data:
-              is_muted: false
-          - action: homeassistant.update_entity
-            target:
-              entity_id: sensor.pc_control_audio
-
 script:
   pc_control_matter_headphones:
     alias: "Наушники компьютера"
@@ -89,6 +67,16 @@ script:
     sequence:
       # Preserve the delay configured on the existing Home Assistant dashboard.
       - action: script.pc_control_shutdown
+
+  pc_control_matter_shutdown_now:
+    alias: "Выключить сразу"
+    icon: mdi:power
+    mode: single
+    sequence:
+      # Always pass zero; do not use or change the dashboard delay.
+      - action: rest_command.pc_control_shutdown
+        data:
+          delay_seconds: 0
 
   pc_control_matter_cancel_shutdown:
     alias: "Отмена выключения компьютера"
