@@ -67,7 +67,9 @@ script:
             error: true
       - action: homeassistant.update_entity
         target:
-          entity_id: sensor.pc_control_audio
+          entity_id:
+            - sensor.pc_control_audio
+            - sensor.pc_control_audio_state
 
   pc_control_matter_headphones:
     alias: "Наушники компьютера"
@@ -104,6 +106,9 @@ script:
     sequence:
       # Preserve the delay configured on the existing Home Assistant dashboard.
       - action: script.pc_control_shutdown
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_shutdown
 
   pc_control_matter_shutdown_now:
     alias: "Выключить сразу"
@@ -114,6 +119,9 @@ script:
       - action: rest_command.pc_control_shutdown
         data:
           delay_seconds: 0
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_shutdown
 
   pc_control_matter_cancel_shutdown:
     alias: "Отмена выключения компьютера"
@@ -121,3 +129,6 @@ script:
     mode: single
     sequence:
       - action: rest_command.pc_control_cancel_shutdown
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_shutdown

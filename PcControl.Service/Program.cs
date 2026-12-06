@@ -10,6 +10,8 @@ builder.Services.Configure<DockerContainerOptions>(builder.Configuration.GetSect
 builder.Services.AddSingleton<IComputerStatusProvider, ComputerStatusProvider>();
 builder.Services.AddSingleton<IAudioController, CoreAudioController>();
 builder.Services.AddSingleton<IShutdownController, ShutdownController>();
+builder.Services.AddSingleton(new ShutdownScheduleState(Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PcControl", "shutdown-state.json")));
 builder.Services.AddSingleton<IMediaController, MediaController>();
 builder.Services.AddHostedService<Worker>();
 builder.Services.AddHostedService<DockerContainerWorker>();

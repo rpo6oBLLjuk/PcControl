@@ -17,6 +17,9 @@ if (-not (Test-Path -LiteralPath $networkFix)) {
     throw 'The Windows Matter network compatibility module is missing.'
 }
 $networkFixUrl = ([System.Uri]$networkFix).AbsoluteUri
+$stateSync = Join-Path $PSScriptRoot 'PcControlMatterState.mjs'
+if (-not (Test-Path -LiteralPath $stateSync)) { throw 'The PcControl Matter state module is missing.' }
+$stateSyncUrl = ([System.Uri]$stateSync).AbsoluteUri
 $env:NPM_CONFIG_PREFIX = $RuntimeDirectory
 $diagnosticArguments = @()
 if ($Diagnostics) {
@@ -29,7 +32,7 @@ try {
     catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { exit 0 }
     $nodeArguments = @(
-        '--import', $networkFixUrl, $bridgeExecutable,
+        '--import', $networkFixUrl, '--import', $stateSyncUrl, $bridgeExecutable,
         '--homedir', (Join-Path $RuntimeDirectory 'data'), '--bridge',
         '--mdnsinterface', $InterfaceName, '--frontend', '8283',
         '--bind', '127.0.0.1', '--port', '5540', '--novirtual',

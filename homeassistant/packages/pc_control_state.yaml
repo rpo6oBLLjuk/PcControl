@@ -1,0 +1,28 @@
+# Read-only state for the existing Matter command identities.
+sensor:
+  # A unique ID is required for matterbridge-hass to receive attribute changes.
+  # The older audio sensor may not have an entity-registry entry.
+  - platform: rest
+    name: PC Control Audio State
+    unique_id: pc_control_audio_state
+    resource: http://host.docker.internal:39751/api/v1/audio
+    headers:
+      Authorization: !secret pc_control_api_authorization
+    value_template: "{{ value_json.currentDeviceId | default('none', true) }}"
+    json_attributes:
+      - currentDeviceId
+      - devices
+    scan_interval: 15
+    timeout: 10
+
+  - platform: rest
+    name: PC Control Shutdown
+    unique_id: pc_control_shutdown_status
+    resource: http://host.docker.internal:39751/api/v1/system/shutdown
+    headers:
+      Authorization: !secret pc_control_api_authorization
+    value_template: "{{ 'scheduled' if value_json.isScheduled else 'idle' }}"
+    json_attributes:
+      - scheduledAtUtc
+    scan_interval: 15
+    timeout: 10

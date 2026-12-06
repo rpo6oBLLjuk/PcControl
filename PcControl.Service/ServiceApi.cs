@@ -10,6 +10,8 @@ public static class ServiceApi
 {
     public static void MapServiceApi(this WebApplication app, ServiceOptions options)
     {
+        app.MapGet("/api/v1/system/shutdown", (HttpContext context, ShutdownScheduleState state) =>
+            IsAuthorized(context, options.ApiToken) ? Results.Ok(state.Status) : Results.Unauthorized());
         app.MapGet("/api/v1/media", async (HttpContext context, IMediaController controller) =>
         {
             if (!IsAuthorized(context, options.ApiToken)) return Results.Unauthorized();
