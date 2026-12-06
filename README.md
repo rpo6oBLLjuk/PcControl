@@ -24,21 +24,24 @@
 
 ### Приложение Windows
 
-> Место для скриншота окна PcControl: устройства вывода, громкость и медиакнопки.
-
-<!-- Скриншот: ![Приложение PcControl](docs/screenshots/pccontrol-tray.png) -->
+<p align="center">
+  <img width="802" height="489" alt="Приложение PcControl (Tray)" src="https://github.com/user-attachments/assets/1e0ae0f1-0a97-4818-86e1-82e07eb41f18" />
+</p>
 
 ### Панель Home Assistant
 
-> Место для скриншота панели: управление звуком и карточка активного медиаплеера.
-
-<!-- Скриншот: ![Панель Home Assistant](docs/screenshots/home-assistant.png) -->
+<p align="center">
+  <img width="2548" height="1336" alt="Панель Home Assistant с устройствами в виде карточек" src="https://github.com/user-attachments/assets/24e9b402-e18c-405e-ab47-0674bd714a33" />
+</p>
 
 ### Дом с Алисой
 
-> Место для скриншота устройств или настроенных голосовых сценариев в приложении Яндекса.
+<p align="center">
+  <img width="32%" alt="Дом с Алисой — устройства" src="https://github.com/user-attachments/assets/d89c6e10-8735-4053-ab70-d99c4f9908c9" />
+  <img width="32%" alt="Дом с Алисой — управление" src="https://github.com/user-attachments/assets/301c6506-8bdc-4a91-91bb-dd3fb09e3ed6" />
+  <img width="32%" alt="Дом с Алисой — сценарии" src="https://github.com/user-attachments/assets/ccfc9576-a8d9-411a-b598-3482fa0c8693" />
+</p>
 
-<!-- Скриншот: ![Устройства в Доме с Алисой](docs/screenshots/alice-devices.png) -->
 
 ## Как это работает
 
