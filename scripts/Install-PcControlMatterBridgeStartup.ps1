@@ -36,19 +36,16 @@ if ($existing -and $existing -notmatch 'Start-PcControlMatterBridge\.ps1') {
 }
 if ($existing) { Remove-ItemProperty -LiteralPath $runKey -Name $entryName }
 
-# Docker's Run entry is deferred by Windows. Start it from a logon task as well;
-# leave Docker's own autostart setting and registry entry under Docker's control.
-$dockerDesktop = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
-if (Test-Path -LiteralPath $dockerDesktop) {
-    $dockerName = 'PcControl.DockerDesktop'
-    $dockerDescription = 'PcControl starts Docker Desktop at user logon without the Run-key startup delay.'
-    $dockerTask = Get-ScheduledTask -TaskName $dockerName -ErrorAction SilentlyContinue
-    if ($dockerTask -and $dockerTask.Description -ne $dockerDescription) {
+# Docker Desktop owns its own autostart preferences. Remove only the task
+# created by the previous PcControl installer; do not stop Docker itself.
+$dockerName = 'PcControl.DockerDesktop'
+$dockerDescription = 'PcControl starts Docker Desktop at user logon without the Run-key startup delay.'
+$dockerTask = Get-ScheduledTask -TaskName $dockerName -ErrorAction SilentlyContinue
+if ($dockerTask) {
+    if ($dockerTask.Description -ne $dockerDescription) {
         throw 'An unrelated scheduled task already uses the Docker task name.'
     }
-    $dockerAction = New-ScheduledTaskAction -Execute $dockerDesktop
-    Register-ScheduledTask -TaskName $dockerName -Action $dockerAction -Trigger $trigger `
-        -Principal $principal -Settings $settings -Description $dockerDescription -Force | Out-Null
+    Unregister-ScheduledTask -TaskName $dockerName -Confirm:$false
 }
 $verified = Get-ScheduledTask -TaskName $taskName
 if ($verified.Actions.Execute -notmatch 'wscript\.exe$') { throw 'Startup task verification failed.' }

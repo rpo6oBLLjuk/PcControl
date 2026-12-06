@@ -10,6 +10,29 @@ public static class ServiceApi
 {
     public static void MapServiceApi(this WebApplication app, ServiceOptions options)
     {
+        app.MapGet("/api/v1/media", async (HttpContext context, IMediaController controller) =>
+        {
+            if (!IsAuthorized(context, options.ApiToken)) return Results.Unauthorized();
+            try { return Results.Ok(await controller.GetStatusAsync(context.RequestAborted)); }
+            catch (InvalidOperationException exception)
+            {
+                return Results.Json(new { error = "agent_unavailable", message = exception.Message }, statusCode: 503);
+            }
+        });
+
+        app.MapPost("/api/v1/media/command", async (HttpContext context, MediaCommandRequest request, IMediaController controller) =>
+        {
+            if (!IsAuthorized(context, options.ApiToken)) return Results.Unauthorized();
+            var result = await controller.SendAsync(request.Command, context.RequestAborted);
+            var code = result.Accepted ? 200 : result.Error switch
+            {
+                "invalid_command" => 400,
+                "agent_unavailable" => 503,
+                _ => 409
+            };
+            return Results.Json(result, statusCode: code);
+        });
+
         app.MapGet("/api/v1/status", (HttpContext context, IComputerStatusProvider provider) =>
         {
             if (!IsAuthorized(context, options.ApiToken))

@@ -55,3 +55,6 @@ sc.exe failure $serviceName reset= 86400 actions= restart/60000/restart/60000/re
 if ($LASTEXITCODE -ne 0) { throw 'Could not configure service recovery.' }
 Start-Service -Name $serviceName
 Get-Service -Name $serviceName
+
+# Media controls require an agent in the interactive user's session.
+& (Join-Path $PSScriptRoot 'Install-PcControlMediaAgent.ps1') -Configuration $Configuration

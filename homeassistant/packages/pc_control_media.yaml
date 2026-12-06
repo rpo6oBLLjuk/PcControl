@@ -1,0 +1,126 @@
+# Requires PcControl.MediaAgent running in the logged-in user's Windows session.
+rest_command:
+  pc_control_media_command:
+    url: http://host.docker.internal:39751/api/v1/media/command
+    method: post
+    headers:
+      Authorization: !secret pc_control_api_authorization
+      content-type: application/json
+    payload: '{"command": {{ command | to_json }}}'
+    timeout: 15
+
+sensor:
+  - platform: rest
+    name: PC Control Media
+    unique_id: pc_control_media
+    resource: http://host.docker.internal:39751/api/v1/media
+    headers:
+      Authorization: !secret pc_control_api_authorization
+    value_template: "{{ value_json.playbackStatus | default('none') }}"
+    json_attributes:
+      - hasSession
+      - applicationId
+      - title
+      - artist
+      - supportedCommands
+    scan_interval: 5
+    timeout: 12
+
+template:
+  - media_player:
+      - name: "Медиа ПК"
+        default_entity_id: media_player.pc_control_media
+        unique_id: pc_control_media_player
+        availability: "{{ state_attr('sensor.pc_control_media', 'hasSession') | bool(false) }}"
+        state: >-
+          {% set status = states('sensor.pc_control_media') %}
+          {{ status if status in ['playing', 'paused'] else 'idle' }}
+        app_id: "{{ state_attr('sensor.pc_control_media', 'applicationId') or '' }}"
+        media_title: "{{ state_attr('sensor.pc_control_media', 'title') or '' }}"
+        media_artist: "{{ state_attr('sensor.pc_control_media', 'artist') or '' }}"
+        media_next_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_next
+        media_previous_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_previous
+        media_pause:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_pause
+        media_play:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_play
+
+script:
+  pc_control_media_command:
+    alias: PcControl media command queue
+    mode: queued
+    max: 100
+    sequence:
+      - action: rest_command.pc_control_media_command
+        data:
+          command: "{{ command }}"
+        response_variable: media_response
+      - if: "{{ media_response.status != 200 }}"
+        then:
+          - stop: "{{ media_response.content.message | default('The current Windows player could not execute this command.') }}"
+            error: true
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_media
+
+  pc_control_media_next:
+    alias: "Следующий трек ПК"
+    icon: mdi:skip-next
+    mode: queued
+    max: 100
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_media_command
+        data:
+          variables:
+            command: next
+
+  pc_control_media_previous:
+    alias: "Предыдущий трек"
+    icon: mdi:skip-previous
+    mode: queued
+    max: 100
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_media_command
+        data:
+          variables:
+            command: previous
+
+  pc_control_media_pause:
+    alias: "Пауза ПК"
+    icon: mdi:pause
+    mode: queued
+    max: 100
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_media_command
+        data:
+          variables:
+            command: pause
+
+  pc_control_media_play:
+    alias: "Продолжить ПК"
+    icon: mdi:play
+    mode: queued
+    max: 100
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_media_command
+        data:
+          variables:
+            command: play

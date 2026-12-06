@@ -11,6 +11,7 @@ public sealed class PipeServer(
     IComputerStatusProvider statusProvider,
     IAudioController audioController,
     IShutdownController shutdownController,
+    IMediaController mediaController,
     ILogger<PipeServer> logger) : BackgroundService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -86,6 +87,14 @@ public sealed class PipeServer(
                 {
                     var result = await shutdownController.CancelAsync(stoppingToken);
                     await writer.WriteLineAsync(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else if (request?.Command.Equals(PipeContracts.MediaStatusCommand, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    await writer.WriteLineAsync(JsonSerializer.Serialize(await mediaController.GetStatusAsync(stoppingToken), JsonOptions));
+                }
+                else if (request?.Command.Equals(PipeContracts.MediaCommand, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    await writer.WriteLineAsync(JsonSerializer.Serialize(await mediaController.SendAsync(request.MediaAction, stoppingToken), JsonOptions));
                 }
                 else
                 {

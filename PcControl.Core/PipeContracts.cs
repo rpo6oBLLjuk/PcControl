@@ -10,6 +10,8 @@ public static class PipeContracts
     public const string SetDefaultDeviceCommand = "set-default-device";
     public const string ShutdownCommand = "shutdown";
     public const string CancelShutdownCommand = "cancel-shutdown";
+    public const string MediaStatusCommand = "media-status";
+    public const string MediaCommand = "media-command";
 }
 
 public sealed record PipeRequest(
@@ -18,4 +20,5 @@ public sealed record PipeRequest(
     int? VolumePercent = null,
     bool? IsMuted = null,
     int? DelaySeconds = null,
-    bool? Confirm = null);
+    bool? Confirm = null,
+    string? MediaAction = null);
