@@ -5,4 +5,6 @@ obj/
 homeassistant/configuration.yaml
 homeassistant/secrets.yaml
 homeassistant/.storage/
-homeassistant/home-assistant.log
+homeassistant/.ha_run.lock
+homeassistant/home-assistant.log*
+homeassistant/home-assistant_v2.db*
