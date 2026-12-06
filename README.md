@@ -46,14 +46,14 @@
 ## Как это работает
 
 ```mermaid
-flowchart LR
-    Alice["Яндекс Станция"] -->|Matter| Bridge["Matterbridge + matterbridge-hass"]
-    Bridge -->|WebSocket| HA["Home Assistant в Docker"]
+flowchart TB
+    Alice["Яндекс Станция"] -->|Matter| Bridge["Matterbridge<br/>+ matterbridge-hass"]
+    Bridge -->|WebSocket| HA["Home Assistant<br/>в Docker"]
     HA -->|REST API| Service["PcControl.Service"]
-    Tray["Приложение в трее"] -->|Named Pipe| Service
-    Service --> Windows["Звук и выключение Windows"]
+    Tray["Приложение<br/>в трее"] -->|Named Pipe| Service
+    Service --> Windows["Звук и выключение<br/>Windows"]
     Service -->|Named Pipe| Agent["PcControl.MediaAgent"]
-    Agent --> Player["Текущий медиаплеер"]
+    Agent --> Player["Текущий<br/>медиаплеер"]
 ```
 
 `PcControl.Service` работает как служба Windows и предоставляет API с авторизацией по Bearer-токену. Приложение в трее обращается к службе через локальный Named Pipe.
