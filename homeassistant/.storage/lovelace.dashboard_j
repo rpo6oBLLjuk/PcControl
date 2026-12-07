@@ -1,0 +1,579 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_j",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "type": "sections",
+          "title": "Управление ПК",
+          "icon": "mdi:desktop-tower-monitor",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Медиа",
+                  "heading_style": "title",
+                  "icon": "mdi:play-circle"
+                },
+                {
+                  "type": "grid",
+                  "columns": 1,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "vertical-stack",
+                      "cards": [
+                        {
+                          "type": "heading",
+                          "heading": "Кино",
+                          "icon": "mdi:movie-open"
+                        },
+                        {
+                          "type": "grid",
+                          "columns": 2,
+                          "square": false,
+                          "cards": [
+                            {
+                              "type": "button",
+                              "name": "Назад 30 секунд",
+                              "icon": "mdi:rewind-30",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_media_backward_30"
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "name": "Вперёд 30 секунд",
+                              "icon": "mdi:fast-forward-30",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_media_forward_30"
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "name": "Предыдущая серия",
+                              "icon": "mdi:skip-previous",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_episode_previous"
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "name": "Следующая серия",
+                              "icon": "mdi:skip-next",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_episode_next"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "vertical-stack",
+                      "cards": [
+                        {
+                          "type": "heading",
+                          "heading": "Музыка",
+                          "icon": "mdi:music"
+                        },
+                        {
+                          "type": "grid",
+                          "columns": 2,
+                          "square": false,
+                          "cards": [
+                            {
+                              "type": "button",
+                              "name": "Предыдущий трек",
+                              "icon": "mdi:skip-previous",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_media_previous"
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "name": "Следующий трек",
+                              "icon": "mdi:skip-next",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_media_next"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "grid",
+                      "columns": 2,
+                      "square": false,
+                      "cards": [
+                        {
+                          "type": "button",
+                          "entity": "script.pc_control_media_pause",
+                          "name": "Пауза",
+                          "icon": "mdi:pause",
+                          "tap_action": {
+                            "action": "call-service",
+                            "service": "script.pc_control_media_pause"
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "entity": "script.pc_control_media_play",
+                          "name": "Продолжение",
+                          "icon": "mdi:play",
+                          "tap_action": {
+                            "action": "call-service",
+                            "service": "script.pc_control_media_play"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "ПК",
+                  "heading_style": "title",
+                  "icon": "mdi:desktop-tower-monitor"
+                },
+                {
+                  "type": "grid",
+                  "columns": 1,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "vertical-stack",
+                      "cards": [
+                        {
+                          "type": "heading",
+                          "heading": "Выключение ПК",
+                          "icon": "mdi:power"
+                        },
+                        {
+                          "type": "entities",
+                          "show_header_toggle": false,
+                          "entities": [
+                            {
+                              "entity": "sensor.pc_control_shutdown",
+                              "name": "Состояние выключения"
+                            },
+                            {
+                              "entity": "input_number.pc_control_shutdown_delay",
+                              "name": "Задержка выключения"
+                            }
+                          ]
+                        },
+                        {
+                          "square": false,
+                          "type": "grid",
+                          "columns": 3,
+                          "cards": [
+                            {
+                              "type": "button",
+                              "name": "Выключить",
+                              "icon": "mdi:power",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_matter_shutdown_now",
+                                "confirmation": {
+                                  "text": "Выключить компьютер немедленно?"
+                                }
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "name": "Выключить по времени",
+                              "icon": "mdi:power-sleep",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "script.pc_control_shutdown",
+                                "confirmation": {
+                                  "text": "Запланировать выключение компьютера с указанной задержкой?"
+                                }
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "name": "Отмена",
+                              "icon": "mdi:timer-cancel-outline",
+                              "tap_action": {
+                                "action": "call-service",
+                                "service": "rest_command.pc_control_cancel_shutdown",
+                                "confirmation": {
+                                  "text": "Отменить запланированное выключение?"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "entity": "switch.pc_control_second_monitor",
+                      "name": "Второй монитор",
+                      "icon": "mdi:monitor",
+                      "show_state": true,
+                      "tap_action": {
+                        "action": "toggle"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "ПК",
+                  "heading_style": "title",
+                  "icon": "mdi:desktop-tower-monitor"
+                },
+                {
+                  "type": "vertical-stack",
+                  "cards": [
+                    {
+                      "type": "heading",
+                      "heading": "Аудиовыходы",
+                      "icon": "mdi:monitor-speaker"
+                    },
+                    {
+                      "type": "grid",
+                      "columns": 2,
+                      "square": false,
+                      "cards": [
+                        {
+                          "type": "button",
+                          "name": "Колонки",
+                          "icon": "mdi:speaker",
+                          "tap_action": {
+                            "action": "call-service",
+                            "service": "script.pc_control_matter_speakers"
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Наушники",
+                          "icon": "mdi:headphones",
+                          "tap_action": {
+                            "action": "call-service",
+                            "service": "script.pc_control_matter_headphones"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "entities",
+                      "show_header_toggle": false,
+                      "entities": [
+                        {
+                          "entity": "sensor.pc_control_audio",
+                          "name": "Состояние аудио"
+                        },
+                        {
+                          "entity": "input_select.pc_control_audio_output",
+                          "name": "Аудиовыход"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "heading": "Громкость",
+                  "heading_style": "title",
+                  "icon": "mdi:volume-high"
+                },
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "input_number.pc_control_volume",
+                      "name": "Громкость"
+                    },
+                    {
+                      "entity": "input_boolean.pc_control_mute",
+                      "name": "Без звука"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "header": {}
+        },
+        {
+          "type": "sections",
+          "title": "Кино",
+          "path": "cinema",
+          "icon": "mdi:movie-open",
+          "subview": true,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Кино",
+                  "heading_style": "title",
+                  "icon": "mdi:movie-open"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_media_backward_30",
+                      "name": "Назад 30 секунд",
+                      "icon": "mdi:rewind-30",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_media_backward_30"
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_media_forward_30",
+                      "name": "Вперёд 30 секунд",
+                      "icon": "mdi:fast-forward-30",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_media_forward_30"
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_episode_previous",
+                      "name": "Предыдущая серия",
+                      "icon": "mdi:skip-previous",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_episode_previous"
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_episode_next",
+                      "name": "Следующая серия",
+                      "icon": "mdi:skip-next",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_episode_next"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sections",
+          "title": "Музыка",
+          "path": "music",
+          "icon": "mdi:music",
+          "subview": true,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Музыка",
+                  "heading_style": "title",
+                  "icon": "mdi:music"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_media_previous",
+                      "name": "Предыдущий трек",
+                      "icon": "mdi:skip-previous",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_media_previous"
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_media_next",
+                      "name": "Следующий трек",
+                      "icon": "mdi:skip-next",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_media_next"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sections",
+          "title": "Аудиовыходы",
+          "path": "audio",
+          "icon": "mdi:speaker-headphones",
+          "subview": true,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Аудиовыходы",
+                  "heading_style": "title",
+                  "icon": "mdi:speaker-headphones"
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_matter_speakers",
+                      "name": "Колонки",
+                      "icon": "mdi:speaker",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_matter_speakers"
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "entity": "script.pc_control_matter_headphones",
+                      "name": "Наушники",
+                      "icon": "mdi:headphones",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_matter_headphones"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "sensor.pc_control_audio",
+                      "name": "Состояние аудио"
+                    },
+                    {
+                      "entity": "input_select.pc_control_audio_output",
+                      "name": "Аудиовыход"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sections",
+          "title": "Выключение ПК",
+          "path": "shutdown",
+          "icon": "mdi:power",
+          "subview": true,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Выключение ПК",
+                  "heading_style": "title",
+                  "icon": "mdi:power"
+                },
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "sensor.pc_control_shutdown",
+                      "name": "Состояние выключения"
+                    },
+                    {
+                      "entity": "input_number.pc_control_shutdown_delay",
+                      "name": "Задержка выключения"
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 3,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "button",
+                      "name": "Выключить",
+                      "icon": "mdi:power",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_matter_shutdown_now",
+                        "confirmation": {
+                          "text": "Выключить компьютер немедленно?"
+                        }
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "name": "Выключить по времени",
+                      "icon": "mdi:power-sleep",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "script.pc_control_shutdown",
+                        "confirmation": {
+                          "text": "Запланировать выключение компьютера с указанной задержкой?"
+                        }
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "name": "Отмена",
+                      "icon": "mdi:timer-cancel-outline",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "rest_command.pc_control_cancel_shutdown",
+                        "confirmation": {
+                          "text": "Отменить запланированное выключение?"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
