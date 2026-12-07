@@ -17,7 +17,7 @@ public sealed class ActiveMediaController(
     {
         var normalized = MediaCommands.Normalize(command);
         if (normalized is null)
-            return new(false, "invalid_command", "Use next, previous, pause, play or play-pause.");
+            return new(false, "invalid_command", "Unknown media command.");
 
         await _commands.WaitAsync(cancellationToken);
         try

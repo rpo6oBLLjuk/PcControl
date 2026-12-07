@@ -1,0 +1,27 @@
+# Separate episode navigation: no seek or fallback to system track commands.
+script:
+  pc_control_episode_next:
+    alias: "Следующая серия"
+    icon: mdi:skip-next
+    mode: queued
+    max: 20
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_media_command
+        data:
+          variables:
+            command: episode-next
+
+  pc_control_episode_previous:
+    alias: "Предыдущая серия"
+    icon: mdi:skip-previous
+    mode: queued
+    max: 20
+    sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_media_command
+        data:
+          variables:
+            command: episode-previous

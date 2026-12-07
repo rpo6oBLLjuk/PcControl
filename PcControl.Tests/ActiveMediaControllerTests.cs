@@ -32,6 +32,8 @@ public class ActiveMediaControllerTests
     [InlineData("next", MediaCommands.Next)]
     [InlineData("previous", MediaCommands.Previous)]
     [InlineData("play-pause", MediaCommands.PlayPause)]
+    [InlineData("forward-30", MediaCommands.Forward30)]
+    [InlineData(" BACKWARD-30 ", MediaCommands.Backward30)]
     public async Task SendsTheExactRequestedActionToCurrentSession(string command, string expected)
     {
         var session = new Session();

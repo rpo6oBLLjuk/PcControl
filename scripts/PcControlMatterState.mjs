@@ -5,6 +5,9 @@ import { pathToFileURL } from 'node:url';
 export const commandEntities = new Set([
     'script.pc_control_media_next', 'script.pc_control_media_previous',
     'script.pc_control_media_pause', 'script.pc_control_media_play',
+    'script.pc_control_media_forward_30',
+    'script.pc_control_media_backward_30',
+    'script.pc_control_episode_next', 'script.pc_control_episode_previous',
 ]);
 // The paired Yandex controller subscribes with a 1 s minimum interval.
 // Keep the on pulse beyond that interval and the Matter report batching delay.

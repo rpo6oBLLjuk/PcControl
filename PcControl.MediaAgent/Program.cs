@@ -8,6 +8,16 @@ using PcControl.Core;
 using PcControl.MediaAgent;
 using Windows.Media.Control;
 
+if (args.Length > 0)
+{
+    // A native host must emit only length-prefixed JSON to stdout. Reject
+    // unregistered origins and bypass the normal logon-agent mutex.
+    if (args[0] != BrowserNativeHost.AllowedOrigin) return;
+    try { BrowserNativeHost.RunAsync().GetAwaiter().GetResult(); }
+    catch (Exception) { Environment.ExitCode = 1; }
+    return;
+}
+
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 using var mutex = new Mutex(false, @"Local\PcControl.MediaAgent");
 bool ownsMutex;
@@ -33,6 +43,9 @@ async Task RunAsync()
     var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
     var controller = new ActiveMediaController(_ => Task.FromResult<IMediaSession?>(
         manager.GetCurrentSession() is { } session ? new WindowsMediaSession(session) : null));
+    var mediaRouter = new BrowserMediaRouter(controller,
+        () => BrowserTarget.IsForegroundChromium() || BrowserMediaRouter.IsChromiumApp(manager.GetCurrentSession()?.SourceAppUserModelId),
+        BrowserNativeHost.SendAsync);
     IMonitorController? monitor = null;
     var sessionId = Process.GetCurrentProcess().SessionId;
     var security = new PipeSecurity();
@@ -71,7 +84,7 @@ async Task RunAsync()
                 }
                 else response = command == MediaAgentContracts.StatusCommand
                         ? await controller.GetStatusAsync(timeout.Token)
-                        : await controller.SendAsync(command, timeout.Token);
+                         : await mediaRouter.SendAsync(command, timeout.Token);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

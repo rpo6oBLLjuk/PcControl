@@ -16,13 +16,15 @@ public partial class Form1
         var panel = new FlowLayoutPanel
         {
             Location = new Point(20, 375), AutoSize = true,
-            FlowDirection = FlowDirection.LeftToRight
+            FlowDirection = FlowDirection.LeftToRight, WrapContents = false
         };
         panel.Controls.Add(new Label { Text = "Медиа Windows:", AutoSize = true, Margin = new Padding(0, 8, 12, 0) });
         foreach (var (title, command) in new[]
         {
             ("Предыдущий", MediaCommands.Previous), ("Следующий", MediaCommands.Next),
-            ("Пауза", MediaCommands.Pause), ("Продолжить", MediaCommands.Play)
+            ("Пауза", MediaCommands.Pause), ("Продолжить", MediaCommands.Play),
+            ("−30 с", MediaCommands.Backward30), ("+30 с", MediaCommands.Forward30),
+            ("Пред. серия", MediaCommands.EpisodePrevious), ("След. серия", MediaCommands.EpisodeNext)
         })
         {
             var button = new Button { Text = title, AutoSize = true };
@@ -41,5 +43,6 @@ public partial class Form1
             panel.Controls.Add(button);
         }
         Controls.Add(panel);
+        ClientSize = new Size(Math.Max(ClientSize.Width, panel.Left + panel.PreferredSize.Width + 20), ClientSize.Height);
     }
 }

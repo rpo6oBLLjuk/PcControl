@@ -19,7 +19,7 @@ public sealed class MediaController : IMediaController
     {
         var normalized = MediaCommands.Normalize(command);
         if (normalized is null)
-            return new(false, "invalid_command", "Use next, previous, pause, play or play-pause.");
+            return new(false, "invalid_command", "Unknown media command.");
         try { return await SendToAgentAsync<MediaCommandResult>(normalized, cancellationToken); }
         catch (InvalidOperationException exception)
         {

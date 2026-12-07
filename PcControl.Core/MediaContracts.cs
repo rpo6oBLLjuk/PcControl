@@ -7,9 +7,13 @@ public static class MediaCommands
     public const string Pause = "pause";
     public const string Play = "play";
     public const string PlayPause = "play-pause";
+    public const string Forward30 = "forward-30";
+    public const string Backward30 = "backward-30";
+    public const string EpisodeNext = "episode-next";
+    public const string EpisodePrevious = "episode-previous";
 
     public static IReadOnlyList<string> All { get; } =
-        Array.AsReadOnly(new[] { Next, Previous, Pause, Play, PlayPause });
+        Array.AsReadOnly(new[] { Next, Previous, Pause, Play, PlayPause, Forward30, Backward30, EpisodeNext, EpisodePrevious });
 
     public static string? Normalize(string? command)
     {

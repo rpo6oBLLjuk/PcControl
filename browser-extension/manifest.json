@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "PcControl — серии",
+  "description": "Локальные команды перехода между сериями через кнопки видеоплеера.",
+  "version": "0.2.0",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA38QCFJ34ze0El2Ipdnq+Qnhidf6FIl05zJ2UcYJkFgLXXB0DasG/ZS40LMMJAKn6hI0uz7hC31S2zU3iGmdugARqH+xDjQtM33vjE6COpBMBbKioBpxnl7mzxXO1Orrb2iQu0B1xi3ANrjxiJ54K534lcBNM47HE+oukgZYMnuqhhZCJvmnOlXfWzmEwY/7Q6QVgEEtu87DrvYGrL988bYgNtivGyOCArejeEnyEVBf+iMb0eogP3lseOXBLuIg7jIucZIQoF4R+58j/l7TDTFyrHbOAOVEJff0IR/MTAnLMSsJW+OLiXn3g0YmNAq1Ip0aSseFX51yQVIfaYPAdUwIDAQAB",
+  "permissions": ["nativeMessaging", "tabs", "storage", "webNavigation", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "PcControl — серии" },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["media-actions.js"],
+    "world": "MAIN",
+    "all_frames": true,
+    "match_about_blank": true,
+    "run_at": "document_start"
+  }, {
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["episode-search.js", "content.js"],
+    "all_frames": true,
+    "match_about_blank": true,
+    "run_at": "document_idle"
+  }]
+}

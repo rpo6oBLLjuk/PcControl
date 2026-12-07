@@ -15,6 +15,12 @@ public sealed class WindowsMediaSession(GlobalSystemMediaTransportControlsSessio
         if (controls.IsPauseEnabled) supported.Add(MediaCommands.Pause);
         if (controls.IsPlayEnabled) supported.Add(MediaCommands.Play);
         if (controls.IsPlayPauseToggleEnabled) supported.Add(MediaCommands.PlayPause);
+        if (controls.IsPlaybackPositionEnabled)
+        {
+            var timeline = session.GetTimelineProperties();
+            if (SeekTarget(MediaCommands.Forward30, timeline, playback) is not null) supported.Add(MediaCommands.Forward30);
+            if (SeekTarget(MediaCommands.Backward30, timeline, playback) is not null) supported.Add(MediaCommands.Backward30);
+        }
         var properties = await session.TryGetMediaPropertiesAsync().AsTask(cancellationToken);
         return new(true, session.SourceAppUserModelId, properties.Title, properties.Artist,
             playback.PlaybackStatus.ToString().ToLowerInvariant(), supported.AsReadOnly());
@@ -27,6 +33,21 @@ public sealed class WindowsMediaSession(GlobalSystemMediaTransportControlsSessio
         MediaCommands.Pause => session.TryPauseAsync().AsTask(cancellationToken),
         MediaCommands.Play => session.TryPlayAsync().AsTask(cancellationToken),
         MediaCommands.PlayPause => session.TryTogglePlayPauseAsync().AsTask(cancellationToken),
+        MediaCommands.Forward30 or MediaCommands.Backward30 => SeekAsync(command, cancellationToken),
         _ => throw new ArgumentOutOfRangeException(nameof(command))
     };
+
+    private async Task<bool> SeekAsync(string command, CancellationToken cancellationToken)
+    {
+        var playback = session.GetPlaybackInfo();
+        if (!playback.Controls.IsPlaybackPositionEnabled) return false;
+        var target = SeekTarget(command, session.GetTimelineProperties(), playback);
+        return target is { } position && await session.TryChangePlaybackPositionAsync(position.Ticks).AsTask(cancellationToken);
+    }
+
+    private static TimeSpan? SeekTarget(string command, GlobalSystemMediaTransportControlsSessionTimelineProperties timeline,
+        GlobalSystemMediaTransportControlsSessionPlaybackInfo playback) => MediaSeek.Target(command, timeline.Position,
+            timeline.StartTime, timeline.EndTime, timeline.MinSeekTime, timeline.MaxSeekTime,
+            playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing
+                ? DateTimeOffset.UtcNow - timeline.LastUpdatedTime : TimeSpan.Zero, playback.PlaybackRate ?? 1);
 }
