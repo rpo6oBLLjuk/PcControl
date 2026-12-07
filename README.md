@@ -28,21 +28,21 @@
 ### Приложение Windows
 
 <p align="center">
-  <img width="802" height="489" alt="Приложение PcControl (Tray)" src="https://github.com/user-attachments/assets/1e0ae0f1-0a97-4818-86e1-82e07eb41f18" />
+  <img width="802" height="489" alt="Приложение PcControl (Tray)" src="https://github.com/user-attachments/assets/96331fcc-e9dc-4382-a638-7d9fd6518605" />
 </p>
 
 ### Панель Home Assistant
 
 <p align="center">
-  <img width="2548" height="1336" alt="Панель Home Assistant с устройствами в виде карточек" src="https://github.com/user-attachments/assets/24e9b402-e18c-405e-ab47-0674bd714a33" />
+  <img width="2548" height="1336" alt="Панель Home Assistant с устройствами в виде карточек" src="https://github.com/user-attachments/assets/a5a7e8ce-f923-4a09-9958-838a925e8d9b" />
 </p>
 
 ### Дом с Алисой
 
 <p align="center">
-  <img width="32%" alt="Дом с Алисой — устройства" src="https://github.com/user-attachments/assets/d89c6e10-8735-4053-ab70-d99c4f9908c9" />
-  <img width="32%" alt="Дом с Алисой — управление" src="https://github.com/user-attachments/assets/301c6506-8bdc-4a91-91bb-dd3fb09e3ed6" />
-  <img width="32%" alt="Дом с Алисой — сценарии" src="https://github.com/user-attachments/assets/ccfc9576-a8d9-411a-b598-3482fa0c8693" />
+  <img width="32%" alt="Дом с Алисой — подключённые через шлюз устройства" src="https://github.com/user-attachments/assets/d89c6e10-8735-4053-ab70-d99c4f9908c9" />
+  <img width="32%" alt="Дом с Алисой — управление и группировка" src="https://github.com/user-attachments/assets/ccf36ff7-0a12-49be-986b-fb8e1578699b" />
+  <img width="32%" alt="Дом с Алисой — использование устройств" src="https://github.com/user-attachments/assets/ccfc9576-a8d9-411a-b598-3482fa0c8693" />
 </p>
 
 
