@@ -12,6 +12,8 @@ public static class PipeContracts
     public const string CancelShutdownCommand = "cancel-shutdown";
     public const string MediaStatusCommand = "media-status";
     public const string MediaCommand = "media-command";
+    public const string MonitorStatusCommand = "monitor-status";
+    public const string SetMonitorCommand = "set-monitor";
 }
 
 public sealed record PipeRequest(
@@ -21,4 +23,5 @@ public sealed record PipeRequest(
     bool? IsMuted = null,
     int? DelaySeconds = null,
     bool? Confirm = null,
-    string? MediaAction = null);
+    string? MediaAction = null,
+    bool? MonitorEnabled = null);

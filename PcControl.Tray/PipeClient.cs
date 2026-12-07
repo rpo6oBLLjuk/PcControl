@@ -9,6 +9,12 @@ public sealed class PipeClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    public Task<MonitorStatus> GetMonitorStatusAsync(CancellationToken cancellationToken = default) =>
+        SendAsync<MonitorStatus>(new PipeRequest(PipeContracts.MonitorStatusCommand), cancellationToken);
+
+    public Task<MonitorCommandResult> SetMonitorAsync(bool enabled, CancellationToken cancellationToken = default) =>
+        SendAsync<MonitorCommandResult>(new PipeRequest(PipeContracts.SetMonitorCommand, MonitorEnabled: enabled), cancellationToken);
+
     public Task<MediaCommandResult> SendMediaAsync(string command, CancellationToken cancellationToken = default) =>
         SendAsync<MediaCommandResult>(new PipeRequest(PipeContracts.MediaCommand, MediaAction: command), cancellationToken);
 

@@ -1,0 +1,68 @@
+# Native Windows display-path control, executed in the logged-in user's agent.
+rest_command:
+  pc_control_set_monitor:
+    url: http://host.docker.internal:39751/api/v1/monitor
+    method: put
+    headers:
+      Authorization: !secret pc_control_api_authorization
+      content-type: application/json
+    payload: '{"isEnabled": {{ is_enabled | bool | lower }}}'
+    timeout: 25
+
+sensor:
+  - platform: rest
+    name: PC Control Monitor
+    unique_id: pc_control_monitor_status
+    resource: http://host.docker.internal:39751/api/v1/monitor
+    headers:
+      Authorization: !secret pc_control_api_authorization
+    value_template: >-
+      {{ ('on' if value_json.isEnabled else 'off') if value_json.isEnabled is defined else 'unavailable' }}
+    json_attributes:
+      - isAvailable
+      - name
+      - devicePath
+    scan_interval: 15
+    timeout: 25
+
+template:
+  - switch:
+      - name: "Второй монитор"
+        default_entity_id: switch.pc_control_second_monitor
+        unique_id: pc_control_second_monitor
+        icon: mdi:monitor
+        availability: >-
+          {{ states('sensor.pc_control_monitor') in ['on', 'off'] and state_attr('sensor.pc_control_monitor', 'isAvailable') | bool(false) }}
+        state: "{{ is_state('sensor.pc_control_monitor', 'on') }}"
+        turn_on:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_monitor_command
+            data:
+              variables:
+                is_enabled: true
+        turn_off:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_monitor_command
+            data:
+              variables:
+                is_enabled: false
+
+script:
+  pc_control_monitor_command:
+    alias: PcControl monitor command queue
+    mode: queued
+    max: 20
+    sequence:
+      - action: rest_command.pc_control_set_monitor
+        data:
+          is_enabled: "{{ is_enabled }}"
+        response_variable: monitor_response
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.pc_control_monitor
+      - if: "{{ monitor_response.status != 200 }}"
+        then:
+          - stop: "{{ monitor_response.content.message | default('Windows could not change the monitor state.') }}"
+            error: true

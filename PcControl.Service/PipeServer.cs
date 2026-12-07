@@ -12,6 +12,7 @@ public sealed class PipeServer(
     IAudioController audioController,
     IShutdownController shutdownController,
     IMediaController mediaController,
+    IMonitorController monitorController,
     ILogger<PipeServer> logger) : BackgroundService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -86,6 +87,18 @@ public sealed class PipeServer(
                 else if (request?.Command.Equals(PipeContracts.CancelShutdownCommand, StringComparison.OrdinalIgnoreCase) == true)
                 {
                     var result = await shutdownController.CancelAsync(stoppingToken);
+                    await writer.WriteLineAsync(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else if (request?.Command.Equals(PipeContracts.MonitorStatusCommand, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    try { await writer.WriteLineAsync(JsonSerializer.Serialize(await monitorController.GetStatusAsync(stoppingToken), JsonOptions)); }
+                    catch (InvalidOperationException) { await writer.WriteLineAsync(JsonSerializer.Serialize(new MonitorStatus(false, false, null, null), JsonOptions)); }
+                }
+                else if (request?.Command.Equals(PipeContracts.SetMonitorCommand, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var result = request.MonitorEnabled is { } enabled
+                        ? await monitorController.SetEnabledAsync(enabled, stoppingToken)
+                        : new MonitorCommandResult(false, "invalid_command", "MonitorEnabled is required.");
                     await writer.WriteLineAsync(JsonSerializer.Serialize(result, JsonOptions));
                 }
                 else if (request?.Command.Equals(PipeContracts.MediaStatusCommand, StringComparison.OrdinalIgnoreCase) == true)

@@ -10,6 +10,22 @@ public static class ServiceApi
 {
     public static void MapServiceApi(this WebApplication app, ServiceOptions options)
     {
+        app.MapGet("/api/v1/monitor", async (HttpContext context, IMonitorController controller) =>
+        {
+            if (!IsAuthorized(context, options.ApiToken)) return Results.Unauthorized();
+            try { return Results.Ok(await controller.GetStatusAsync(context.RequestAborted)); }
+            catch (InvalidOperationException error)
+            {
+                return Results.Json(new { error = "monitor_unavailable", message = error.Message }, statusCode: 503);
+            }
+        });
+        app.MapPut("/api/v1/monitor", async (HttpContext context, SetMonitorRequest request, IMonitorController controller) =>
+        {
+            if (!IsAuthorized(context, options.ApiToken)) return Results.Unauthorized();
+            if (request.IsEnabled is not { } enabled) return Results.BadRequest(new { error = "isEnabled is required." });
+            var result = await controller.SetEnabledAsync(enabled, context.RequestAborted);
+            return Results.Json(result, statusCode: result.Accepted ? 200 : result.Error == "agent_unavailable" ? 503 : 409);
+        });
         app.MapGet("/api/v1/system/shutdown", (HttpContext context, ShutdownScheduleState state) =>
             IsAuthorized(context, options.ApiToken) ? Results.Ok(state.Status) : Results.Unauthorized());
         app.MapGet("/api/v1/media", async (HttpContext context, IMediaController controller) =>

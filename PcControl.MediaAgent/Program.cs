@@ -33,6 +33,7 @@ async Task RunAsync()
     var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
     var controller = new ActiveMediaController(_ => Task.FromResult<IMediaSession?>(
         manager.GetCurrentSession() is { } session ? new WindowsMediaSession(session) : null));
+    IMonitorController? monitor = null;
     var sessionId = Process.GetCurrentProcess().SessionId;
     var security = new PipeSecurity();
     security.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User!, PipeAccessRights.FullControl, AccessControlType.Allow));
@@ -44,7 +45,7 @@ async Task RunAsync()
         await using var pipe = NamedPipeServerStreamAcl.Create(MediaAgentContracts.PipeName(sessionId),
             PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
         await pipe.WaitForConnectionAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(18));
         try
         {
             using var reader = new StreamReader(pipe, Encoding.UTF8, false, 1024, leaveOpen: true);
@@ -53,13 +54,30 @@ async Task RunAsync()
             object response;
             try
             {
-                response = command == MediaAgentContracts.StatusCommand
-                    ? await controller.GetStatusAsync(timeout.Token)
-                    : await controller.SendAsync(command, timeout.Token);
+                if (command is MonitorAgentCommands.Status or MonitorAgentCommands.On or MonitorAgentCommands.Off)
+                {
+                    // Initialize separately so a bad monitor configuration does
+                    // not disable the existing media player controls.
+                    if (monitor is null)
+                    {
+                        using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "monitor-settings.json")));
+                        var match = settings.RootElement.GetProperty("DeviceMatch").GetString() ?? "";
+                        var statePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PcControl", "monitor-state.json");
+                        monitor = new MonitorController(new WindowsMonitorBackend(match, statePath));
+                    }
+                    response = command == MonitorAgentCommands.Status
+                        ? await monitor.GetStatusAsync(timeout.Token)
+                        : await monitor.SetEnabledAsync(command == MonitorAgentCommands.On, timeout.Token);
+                }
+                else response = command == MediaAgentContracts.StatusCommand
+                        ? await controller.GetStatusAsync(timeout.Token)
+                        : await controller.SendAsync(command, timeout.Token);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                response = new MediaCommandResult(false, "player_error", "Windows could not access the current player.");
+                response = command?.StartsWith("monitor-", StringComparison.Ordinal) == true
+                    ? new MonitorCommandResult(false, "monitor_error", exception.Message)
+                    : new MediaCommandResult(false, "player_error", "Windows could not access the current player.");
             }
             await writer.WriteLineAsync(JsonSerializer.Serialize(response, response.GetType(), json).AsMemory(), timeout.Token);
         }

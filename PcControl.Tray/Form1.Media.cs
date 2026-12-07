@@ -7,6 +7,7 @@ public partial class Form1
     protected override void OnLoad(EventArgs e)
     {
         AddMediaControls();
+        AddMonitorControls();
         base.OnLoad(e);
     }
 

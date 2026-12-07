@@ -35,7 +35,9 @@ try {
 }
 finally { foreach ($agent in $agents) { $agent.Dispose() } }
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
-Get-ChildItem -LiteralPath $PublishedDirectory -File | Copy-Item -Destination $destination -Force
+Get-ChildItem -LiteralPath $PublishedDirectory -File | Where-Object {
+    $_.Name -ne 'monitor-settings.json' -or -not (Test-Path -LiteralPath (Join-Path $destination $_.Name))
+} | Copy-Item -Destination $destination -Force
 $action = New-ScheduledTaskAction -Execute (Join-Path $destination 'PcControl.MediaAgent.exe') -WorkingDirectory $destination
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $UserId
 $principal = New-ScheduledTaskPrincipal -UserId $UserId -LogonType Interactive -RunLevel Limited

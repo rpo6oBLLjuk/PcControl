@@ -27,7 +27,7 @@ public sealed class MediaController : IMediaController
         }
     }
 
-    private async Task<T> SendToAgentAsync<T>(string command, CancellationToken cancellationToken)
+    internal async Task<T> SendToAgentAsync<T>(string command, CancellationToken cancellationToken)
     {
         // One ordered request stream also prevents status polling from competing
         // with rapid commands for the interactive agent's single pipe instance.
@@ -37,7 +37,7 @@ public sealed class MediaController : IMediaController
             var sessionId = Environment.UserInteractive ? Process.GetCurrentProcess().SessionId : GetConsoleSessionId();
             if (sessionId < 1) throw new InvalidOperationException("No interactive Windows user is logged in.");
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            timeout.CancelAfter(TimeSpan.FromSeconds(command.StartsWith("monitor-", StringComparison.Ordinal) ? 20 : 10));
             try
             {
                 await using var pipe = new NamedPipeClientStream(".", MediaAgentContracts.PipeName(sessionId),
@@ -52,8 +52,8 @@ public sealed class MediaController : IMediaController
                 using var document = JsonDocument.Parse(response);
                 if (document.RootElement.TryGetProperty("error", out _))
                 {
-                    var result = JsonSerializer.Deserialize<MediaCommandResult>(response, JsonOptions)!;
-                    if (typeof(T) != typeof(MediaCommandResult)) throw new InvalidOperationException(result.Message);
+                    if (typeof(T) == typeof(MediaStatus) || typeof(T) == typeof(MonitorStatus))
+                        throw new InvalidOperationException(document.RootElement.GetProperty("message").GetString());
                 }
                 return JsonSerializer.Deserialize<T>(response, JsonOptions)
                     ?? throw new IOException("Invalid media agent response.");
