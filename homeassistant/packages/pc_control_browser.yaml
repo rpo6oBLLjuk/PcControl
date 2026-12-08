@@ -1,4 +1,4 @@
-# Separate episode navigation: no seek or fallback to system track commands.
+# Episodes use enabled Windows next/previous first, then the browser if unsupported.
 script:
   pc_control_episode_next:
     alias: "Следующая серия"

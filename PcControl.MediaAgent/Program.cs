@@ -43,9 +43,7 @@ async Task RunAsync()
     var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
     var controller = new ActiveMediaController(_ => Task.FromResult<IMediaSession?>(
         manager.GetCurrentSession() is { } session ? new WindowsMediaSession(session) : null));
-    var mediaRouter = new BrowserMediaRouter(controller,
-        () => BrowserTarget.IsForegroundChromium() || BrowserMediaRouter.IsChromiumApp(manager.GetCurrentSession()?.SourceAppUserModelId),
-        BrowserNativeHost.SendAsync);
+    var mediaRouter = new BrowserMediaRouter(controller, BrowserNativeHost.SendAsync);
     IMonitorController? monitor = null;
     var sessionId = Process.GetCurrentProcess().SessionId;
     var security = new PipeSecurity();
