@@ -41,7 +41,7 @@ public static class ServiceApi
         app.MapPost("/api/v1/media/command", async (HttpContext context, MediaCommandRequest request, IMediaController controller) =>
         {
             if (!IsAuthorized(context, options.ApiToken)) return Results.Unauthorized();
-            var result = await controller.SendAsync(request.Command, context.RequestAborted);
+            var result = await controller.SendAsync(MediaCommands.Normalize(request.Command, request.Seconds), context.RequestAborted);
             var code = result.Accepted ? 200 : result.Error switch
             {
                 "invalid_command" => 400,

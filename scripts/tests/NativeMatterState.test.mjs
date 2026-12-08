@@ -17,6 +17,7 @@ test('native Matter on commands remain visible then reset, and can be repeated',
     const { ServerNode, Environment } = await import(pathToFileURL(path.join(bridgeRoot, 'dist/matter/export.js')).href);
     const { OnOff } = await import(pathToFileURL(path.join(bridgeRoot, 'dist/matter/clusters.js')).href);
     const { MutableDevice } = await import(pathToFileURL(path.join(pluginRoot, 'dist/mutableDevice.js')).href);
+    const originalAddCommandHandler = MutableDevice.prototype.addCommandHandler;
     const directory = await mkdtemp(path.join(process.env.LOCALAPPDATA, 'Temp/opencode/pccontrol-native-media-'));
     Environment.default.vars.set('storage.path', directory);
     const node = await ServerNode.create({
@@ -73,5 +74,63 @@ test('native Matter on commands remain visible then reset, and can be repeated',
         await endpoint.invokeBehaviorCommand(OnOff, 'off', {});
         assert.equal(calls, 2, 'Off must not repeat a media command');
     }
-    finally { await platform.onShutdown(); await node.close(); }
+    finally {
+        await platform.onShutdown(); await node.close();
+        MutableDevice.prototype.addCommandHandler = originalAddCommandHandler;
+    }
+});
+
+test('native dimmable seek light preserves repeated levels and treats zero as zero seconds', { skip: !installed, timeout: 15000 }, async () => {
+    const { MatterbridgeEndpoint, dimmableLight } = await import(pathToFileURL(path.join(bridgeRoot, 'dist/export.js')).href);
+    const { ServerNode, Environment } = await import(pathToFileURL(path.join(bridgeRoot, 'dist/matter/export.js')).href);
+    const { OnOff, LevelControl } = await import(pathToFileURL(path.join(bridgeRoot, 'dist/matter/clusters.js')).href);
+    const { MutableDevice } = await import(pathToFileURL(path.join(pluginRoot, 'dist/mutableDevice.js')).href);
+    const originalAddCommandHandler = MutableDevice.prototype.addCommandHandler;
+    const directory = await mkdtemp(path.join(process.env.LOCALAPPDATA, 'Temp/opencode/pccontrol-native-seek-'));
+    Environment.default.vars.set('storage.path', directory);
+    const node = await ServerNode.create({ id: 'isolated-seek-lamp', network: { port: 0 },
+        basicInformation: { vendorId: 65521, productId: 32768, vendorName: 'PcControl test', productName: 'Seek light', serialNumber: 'seek-test' } });
+    const entity = 'light.pc_control_seek_backward';
+    const calls = [];
+    class Platform {
+        constructor() {
+            this.matterbridge = { matterbridgeVersion: '3.11.6', systemInformation: { nodeVersion: process.versions.node } };
+            this.matterbridgeDevices = new Map(); this.endpointNames = new Map();
+            this.log = { info() {}, error(message) { throw new Error(message); } };
+            this.ha = { connected: true, hassStates: new Map([[entity, { state: 'on' }]]),
+                callService: async (...args) => calls.push(args) };
+        }
+        async onStart() {} async onConfigure() {} async updateHandler() {} async onShutdown() {}
+    }
+    installStateSync(Platform, MutableDevice, OnOff);
+    const platform = new Platform();
+    await platform.onStart();
+    try {
+        const endpoint = new MatterbridgeEndpoint(dimmableLight, { id: 'seek-lamp' });
+        endpoint.createDefaultOnOffClusterServer();
+        endpoint.createDefaultLevelControlClusterServer();
+        endpoint.addRequiredClusters();
+        await node.add(endpoint);
+        platform.matterbridgeDevices.set(entity, endpoint); platform.endpointNames.set(entity, '');
+        const mutable = new MutableDevice(platform.matterbridge, 'Seek lamp', 'seek-test');
+        for (const command of ['on', 'off', 'toggle', 'moveToLevel', 'moveToLevelWithOnOff'])
+            mutable.addCommandHandler(entity, command, () => assert.fail('Must not run the generic light handler.'));
+        for (const { command, handler } of mutable.get(entity).commandHandlers) endpoint.addCommandHandler(command, handler);
+        await platform.onConfigure();
+        for (const seconds of [15, 15, 100, 0]) {
+            await endpoint.invokeBehaviorCommand(LevelControl, 'moveToLevelWithOnOff', {
+                level: Math.round(seconds * 254 / 100), transitionTime: 0, optionsMask: {}, optionsOverride: {},
+            });
+            assert.deepEqual(calls.at(-1), ['script', 'turn_on', 'script.pc_control_seek', {
+                variables: { direction: 'backward', seconds },
+            }]);
+        }
+        assert.equal(calls.length, 4);
+        await endpoint.invokeBehaviorCommand(OnOff, 'on', {});
+        await endpoint.invokeBehaviorCommand(OnOff, 'off', {});
+        assert.equal(calls.length, 4);
+    } finally {
+        await platform.onShutdown(); await node.close();
+        MutableDevice.prototype.addCommandHandler = originalAddCommandHandler;
+    }
 });

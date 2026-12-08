@@ -38,22 +38,26 @@
                           "square": false,
                           "cards": [
                             {
-                              "type": "button",
-                              "name": "Назад 30 секунд",
-                              "icon": "mdi:rewind-30",
-                              "tap_action": {
-                                "action": "call-service",
-                                "service": "script.pc_control_media_backward_30"
-                              }
+                              "type": "tile",
+                              "entity": "light.pc_control_seek_backward",
+                              "name": "Назад · секунды",
+                              "icon": "mdi:rewind",
+                              "features": [
+                                {
+                                  "type": "light-brightness"
+                                }
+                              ]
                             },
                             {
-                              "type": "button",
-                              "name": "Вперёд 30 секунд",
-                              "icon": "mdi:fast-forward-30",
-                              "tap_action": {
-                                "action": "call-service",
-                                "service": "script.pc_control_media_forward_30"
-                              }
+                              "type": "tile",
+                              "entity": "light.pc_control_seek_forward",
+                              "name": "Вперёд · секунды",
+                              "icon": "mdi:fast-forward",
+                              "features": [
+                                {
+                                  "type": "light-brightness"
+                                }
+                              ]
                             },
                             {
                               "type": "button",
@@ -343,24 +347,26 @@
                   "square": false,
                   "cards": [
                     {
-                      "type": "button",
-                      "entity": "script.pc_control_media_backward_30",
-                      "name": "Назад 30 секунд",
-                      "icon": "mdi:rewind-30",
-                      "tap_action": {
-                        "action": "call-service",
-                        "service": "script.pc_control_media_backward_30"
-                      }
+                      "type": "tile",
+                      "entity": "light.pc_control_seek_backward",
+                      "name": "Назад · секунды",
+                      "icon": "mdi:rewind",
+                      "features": [
+                        {
+                          "type": "light-brightness"
+                        }
+                      ]
                     },
                     {
-                      "type": "button",
-                      "entity": "script.pc_control_media_forward_30",
-                      "name": "Вперёд 30 секунд",
-                      "icon": "mdi:fast-forward-30",
-                      "tap_action": {
-                        "action": "call-service",
-                        "service": "script.pc_control_media_forward_30"
-                      }
+                      "type": "tile",
+                      "entity": "light.pc_control_seek_forward",
+                      "name": "Вперёд · секунды",
+                      "icon": "mdi:fast-forward",
+                      "features": [
+                        {
+                          "type": "light-brightness"
+                        }
+                      ]
                     },
                     {
                       "type": "button",

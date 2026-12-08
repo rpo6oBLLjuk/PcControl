@@ -29,8 +29,8 @@ intents:
 | `script.pc_control_media_play` | Продолжение |
 | `script.pc_control_media_next` | Следующий трек |
 | `script.pc_control_media_previous` | Предыдущий трек |
-| `script.pc_control_media_forward_30` | Вперёд на 30 секунд |
-| `script.pc_control_media_backward_30` | Назад на 30 секунд |
+| `light.pc_control_seek_forward` | Вперёд на 0–100 секунд, число задаёт яркость |
+| `light.pc_control_seek_backward` | Назад на 0–100 секунд, число задаёт яркость |
 | `script.pc_control_episode_next` | Следующая серия |
 | `script.pc_control_episode_previous` | Предыдущая серия |
 | `script.pc_control_matter_headphones` | Наушники |
@@ -42,6 +42,8 @@ intents:
 | `light.pc_control_matter_volume` | Громкость через яркость, mute через выключение |
 
 Скрипт вызывается непосредственно через `action: script.имя`. Для сущностей `switch` и `light` укажите действие и нужную сущность в `target.entity_id`. Команды используют прежние очереди, а состояния обновляются существующими сенсорами. Фоновый опрос — раз в 15 секунд.
+
+Для перемотки можно напрямую вызвать `script.pc_control_seek` с `direction: backward` или `forward` и целым `seconds: 15`, либо установить яркость нужной лампочки. Подробности — в [SEEK_LIGHTS.md](SEEK_LIGHTS.md).
 
 ## Установка и синхронизация
 

@@ -33,7 +33,7 @@ public sealed class WindowsMediaSession(GlobalSystemMediaTransportControlsSessio
         MediaCommands.Pause => session.TryPauseAsync().AsTask(cancellationToken),
         MediaCommands.Play => session.TryPlayAsync().AsTask(cancellationToken),
         MediaCommands.PlayPause => session.TryTogglePlayPauseAsync().AsTask(cancellationToken),
-        MediaCommands.Forward30 or MediaCommands.Backward30 => SeekAsync(command, cancellationToken),
+        _ when MediaCommands.TryGetSeek(command, out _, out _) => SeekAsync(command, cancellationToken),
         _ => throw new ArgumentOutOfRangeException(nameof(command))
     };
 

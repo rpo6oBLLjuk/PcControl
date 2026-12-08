@@ -3,6 +3,8 @@ let port;
 let chain = Promise.resolve();
 const failure = (error, message) => ({ accepted: false, error, message });
 const mediaCommands = ['next', 'previous', 'play', 'pause', 'play-pause', 'forward-30', 'backward-30'];
+const isMediaCommand = command => mediaCommands.includes(command) ||
+    typeof command === 'string' && /^(forward|backward)-(0|[1-9]\d?|100)$/.test(command);
 function connect() {
     if (port) return;
     try {
@@ -17,7 +19,7 @@ function connect() {
             // activation or browser startup after a native component update.
         });
         current.onMessage.addListener(message => {
-            if (!Number.isSafeInteger(message.id) || !['episode-next', 'episode-previous', ...mediaCommands].includes(message.command)) return;
+            if (!Number.isSafeInteger(message.id) || !(['episode-next', 'episode-previous'].includes(message.command) || isMediaCommand(message.command))) return;
             chain = chain.catch(() => {}).then(async () => {
                 let result;
                 try { result = await dispatchCommand(message.command, message.expiresAt); }
@@ -81,7 +83,7 @@ async function pageMedia(tab, frames, command, expiresAt) {
 }
 async function dispatchCommand(command, expiresAt = Date.now() + 5000) {
     if (command === 'episode-next' || command === 'episode-previous') return navigateEpisode(command === 'episode-next' ? 'next' : 'previous', expiresAt);
-    if (!mediaCommands.includes(command)) return failure('invalid_command', 'Неизвестная медиакоманда.');
+    if (!isMediaCommand(command)) return failure('invalid_command', 'Неизвестная медиакоманда.');
     const tab = await chooseTab();
     if (!tab?.id || !/^https?:\/\//i.test(tab.url ?? '')) return failure('no_active_tab_media', 'Откройте активную вкладку с видео.');
     return pageMedia(tab, await chrome.webNavigation.getAllFrames({ tabId: tab.id }), command, expiresAt);

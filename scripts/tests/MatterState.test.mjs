@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate as settle } from 'node:timers/promises';
-import { desiredState, commandEntities, managedEntities, installStateSync, mediaResetDelayMs } from '../PcControlMatterState.mjs';
+import { desiredState, commandEntities, managedEntities, installStateSync, mediaResetDelayMs, seekLights, seekSecondsFromLevel } from '../PcControlMatterState.mjs';
 
 const audioStates = alias => new Map([
     ['sensor.pc_control_audio_state', { state: 'active', attributes: { currentDeviceId: 'active', devices: [{ id: 'active', alias }] } }],
@@ -31,6 +31,39 @@ test('cancel is inverse of both shutdown buttons', () => {
 test('unknown state does not invent a selected output or shutdown status', () => {
     assert.equal(desiredState('script.pc_control_matter_headphones', new Map()), undefined);
     assert.equal(desiredState('script.pc_control_matter_cancel_shutdown', new Map()), undefined);
+});
+test('all integer brightness values from zero to one hundred decode to seconds exactly', () => {
+    for (let seconds = 0; seconds <= 100; seconds++)
+        assert.equal(seekSecondsFromLevel(Math.round(seconds * 254 / 100)), seconds);
+    for (const invalid of [-1, 255, 1.5, undefined, NaN])
+        assert.throws(() => seekSecondsFromLevel(invalid), /Invalid seek/);
+});
+test('seek light command reads every level, ignores on/off and never executes from HA reports', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    const platform = createPlatform();
+    await platform.onStart();
+    const mutable = new platform.Mutable(platform.matterbridge);
+    try {
+        for (const entity of seekLights.keys()) {
+            for (const command of ['on', 'off', 'toggle', 'moveToLevel', 'moveToLevelWithOnOff'])
+                mutable.addCommandHandler(entity, command, () => assert.fail('Generic light handler would duplicate the action.'));
+            for (const command of ['on', 'off', 'toggle']) await mutable.handlers.get(`${entity}:${command}`)({});
+            await platform.updateHandler(null, entity);
+            assert.equal(platform.calls.length, 0);
+            for (const command of ['moveToLevel', 'moveToLevelWithOnOff']) {
+                for (const seconds of [15, 15, 100, 0]) {
+                    await mutable.handlers.get(`${entity}:${command}`)({ request: { level: Math.round(seconds * 254 / 100) } });
+                    assert.deepEqual(platform.calls.at(-1), ['script', 'turn_on', 'script.pc_control_seek', {
+                        variables: { direction: seekLights.get(entity), seconds },
+                    }]);
+                }
+            }
+            assert.equal(platform.calls.length, 8);
+            await assert.rejects(mutable.handlers.get(`${entity}:moveToLevel`)({ request: { level: 255 } }), /Invalid seek/);
+            assert.equal(platform.calls.length, 8);
+            platform.calls.length = 0;
+        }
+    } finally { await platform.onShutdown(); }
 });
 function createPlatform() {
     class Mutable {

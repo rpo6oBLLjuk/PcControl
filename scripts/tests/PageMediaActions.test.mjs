@@ -58,6 +58,32 @@ test('page seek callback receives thirty seconds instead of direct seek', async 
     env.session.setActionHandler('seekforward', details => { offset = details.seekOffset; });
     assert.equal((await env.run('forward-30')).accepted, true); assert.equal(offset, 30); assert.equal(env.video.currentTime, 50);
 });
+test('variable seek uses seconds, including repeated values, without a duration percentage', async () => {
+    const env = setup();
+    env.video.seekable.end = () => 500;
+    for (let i = 0; i < 2; i++) assert.equal((await env.run('backward-15')).accepted, true);
+    assert.equal(env.video.currentTime, 20);
+    assert.equal((await env.run('forward-100')).accepted, true);
+    assert.equal(env.video.currentTime, 120);
+    assert.equal((await env.run('backward-0')).accepted, true);
+    assert.equal(env.video.currentTime, 120);
+});
+test('variable seek handler receives the requested offset exactly once', async () => {
+    const env = setup(); const offsets = [];
+    env.session.setActionHandler('seekbackward', details => { offsets.push(details.seekOffset); });
+    assert.equal((await env.run('backward-15')).accepted, true);
+    assert.equal((await env.run('backward-0')).accepted, true);
+    assert.deepEqual(offsets, [15]);
+    assert.equal(env.video.currentTime, 50);
+});
+test('invalid seconds never change the page position', async () => {
+    const env = setup();
+    for (const command of ['backward-101', 'forward--1', 'backward-15.5']) {
+        assert.equal(env.api.probe(command).canExecute, false);
+        assert.equal((await env.run(command)).accepted, false);
+    }
+    assert.equal(env.video.currentTime, 50);
+});
 test('document navigation and expired requests never click', async () => {
     const env = setup(); let calls = 0;
     env.session.setActionHandler('nexttrack', () => { calls++; });

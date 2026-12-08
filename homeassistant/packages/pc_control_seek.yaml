@@ -1,0 +1,83 @@
+# A brightness value is a command argument in seconds, never a position percent.
+input_number:
+  pc_control_seek_backward_seconds:
+    name: "Перемотка назад секунды"
+    min: 0
+    max: 100
+    step: 1
+    initial: 30
+    unit_of_measurement: s
+    mode: box
+  pc_control_seek_forward_seconds:
+    name: "Перемотка вперёд секунды"
+    min: 0
+    max: 100
+    step: 1
+    initial: 30
+    unit_of_measurement: s
+    mode: box
+
+template:
+  - light:
+      - name: "Перемотай назад"
+        default_entity_id: light.pc_control_seek_backward
+        unique_id: pc_control_seek_backward
+        icon: mdi:rewind
+        state: "{{ states('input_number.pc_control_seek_backward_seconds') | int(0) > 0 }}"
+        level: "{{ (states('input_number.pc_control_seek_backward_seconds') | int(0) * 255 / 100) | round(0) | int }}"
+        # On/off never repeats a stored seek. Only a level command seeks.
+        turn_on:
+          - stop: "Укажите число секунд яркостью."
+        turn_off:
+          - stop: "Включение и выключение не перематывают."
+        set_level:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_seek
+            data:
+              variables:
+                direction: backward
+                seconds: "{{ (brightness | int * 100 / 255) | round(0) | int }}"
+      - name: "Перемотай вперёд"
+        default_entity_id: light.pc_control_seek_forward
+        unique_id: pc_control_seek_forward
+        icon: mdi:fast-forward
+        state: "{{ states('input_number.pc_control_seek_forward_seconds') | int(0) > 0 }}"
+        level: "{{ (states('input_number.pc_control_seek_forward_seconds') | int(0) * 255 / 100) | round(0) | int }}"
+        turn_on:
+          - stop: "Укажите число секунд яркостью."
+        turn_off:
+          - stop: "Включение и выключение не перематывают."
+        set_level:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_seek
+            data:
+              variables:
+                direction: forward
+                seconds: "{{ (brightness | int * 100 / 255) | round(0) | int }}"
+
+script:
+  pc_control_seek:
+    alias: "PcControl перемотка на заданное число секунд"
+    mode: queued
+    max: 100
+    sequence:
+      - if: >-
+          {{ direction not in ['backward', 'forward'] or
+             not is_number(seconds) or seconds | float(-1) < 0 or
+             seconds | float(-1) > 100 or seconds | float(-1) != seconds | int(-1) }}
+        then:
+          - stop: "Перемотка: требуются направление и целое число секунд от 0 до 100."
+            error: true
+      - if: "{{ seconds | int > 0 }}"
+        then:
+          - action: script.pc_control_media_command
+            data:
+              command: "{{ direction }}"
+              seconds: "{{ seconds | int }}"
+      - action: input_number.set_value
+        target:
+          entity_id: "{{ 'input_number.pc_control_seek_' ~ direction ~ '_seconds' }}"
+        data:
+          value: "{{ seconds | int }}"

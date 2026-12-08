@@ -6,7 +6,9 @@ rest_command:
     headers:
       Authorization: !secret pc_control_api_authorization
       content-type: application/json
-    payload: '{"command": {{ command | to_json }}}'
+    payload: >-
+      {"command": {{ command | to_json }}{% if seconds is defined and seconds is not none %},
+       "seconds": {{ seconds | int }}{% endif %}}
     timeout: 15
 
 sensor:
@@ -35,6 +37,7 @@ script:
       - action: rest_command.pc_control_media_command
         data:
           command: "{{ command }}"
+          seconds: "{{ seconds | default(none) }}"
         response_variable: media_response
       - if: "{{ media_response.status != 200 }}"
         then:

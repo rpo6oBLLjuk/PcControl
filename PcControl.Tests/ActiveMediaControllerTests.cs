@@ -51,6 +51,26 @@ public class ActiveMediaControllerTests
         Assert.Empty(session.Commands);
     }
 
+    [Theory]
+    [InlineData("backward-15", "backward-30")]
+    [InlineData("forward-100", "forward-30")]
+    public async Task VariableSeekUsesSystemSeekCapabilityAndRetainsExactSeconds(string command, string capability)
+    {
+        var session = new Session { Supported = [capability] };
+        var controller = new ActiveMediaController(_ => Task.FromResult<IMediaSession?>(session));
+        Assert.True((await controller.SendAsync(command)).Accepted);
+        Assert.Equal(new[] { command }, session.Commands);
+    }
+
+    [Theory]
+    [InlineData("backward-0")]
+    [InlineData("forward-0")]
+    public async Task ZeroSecondsDoesNotAccessOrMoveAnyPlayer(string command)
+    {
+        var controller = new ActiveMediaController(_ => throw new Exception("Zero must not access playback."));
+        Assert.True((await controller.SendAsync(command)).Accepted);
+    }
+
     [Fact]
     public void StopIsNotAdvertised()
     {

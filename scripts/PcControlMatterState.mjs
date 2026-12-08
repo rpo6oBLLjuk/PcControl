@@ -12,6 +12,14 @@ export const commandEntities = new Set([
 // The paired Yandex controller subscribes with a 1 s minimum interval.
 // Keep the on pulse beyond that interval and the Matter report batching delay.
 export const mediaResetDelayMs = 2000;
+export const seekLights = new Map([
+    ['light.pc_control_seek_backward', 'backward'],
+    ['light.pc_control_seek_forward', 'forward'],
+]);
+export function seekSecondsFromLevel(level) {
+    if (!Number.isInteger(level) || level < 0 || level > 254) throw new Error('Invalid seek brightness level.');
+    return Math.round(level * 100 / 254);
+}
 const outputs = new Map([
     ['script.pc_control_matter_headphones', 'headphones'],
     ['script.pc_control_matter_speakers', 'speakers'],
@@ -22,6 +30,10 @@ export const managedEntities = new Set([...commandEntities, ...outputs.keys(), .
 const stateSensors = new Set(['sensor.pc_control_audio_state', 'sensor.pc_control_shutdown']);
 
 export function desiredState(entityId, states) {
+    if (seekLights.has(entityId)) {
+        const state = states.get(entityId)?.state;
+        return state === 'on' ? true : state === 'off' ? false : undefined;
+    }
     if (commandEntities.has(entityId)) return false;
     if (outputs.has(entityId)) {
         const audio = states.get('sensor.pc_control_audio_state');
@@ -57,7 +69,7 @@ export function installStateSync(Platform, MutableDevice, OnOff) {
         runtime.busy = Promise.resolve().then(async () => {
             do {
                 runtime.pending = false;
-                for (const entityId of managedEntities) {
+                for (const entityId of [...managedEntities, ...seekLights.keys()]) {
                     const device = platform.matterbridgeDevices.get(entityId);
                     const mapping = platform.endpointNames.get(entityId);
                     const endpoint = mapping === '' ? device :
@@ -95,6 +107,22 @@ export function installStateSync(Platform, MutableDevice, OnOff) {
         return originalStart.apply(this, args);
     };
     MutableDevice.prototype.addCommandHandler = function (entityId, command, handler) {
+        if (seekLights.has(entityId) && ['on', 'off', 'toggle', 'moveToLevel', 'moveToLevelWithOnOff'].includes(command)) {
+            const platform = owners.get(this.matterbridge);
+            if (!platform) throw new Error('PcControl seek handling was not initialized.');
+            return originalAdd.call(this, entityId, command, async data => {
+                try {
+                    if (command === 'moveToLevel' || command === 'moveToLevelWithOnOff') {
+                        // Read the raw command on every invocation, even when
+                        // its value equals the previous one. Do not act on reports.
+                        const seconds = seekSecondsFromLevel(data.request?.level);
+                        await platform.ha.callService('script', 'turn_on', 'script.pc_control_seek', {
+                            variables: { direction: seekLights.get(entityId), seconds },
+                        });
+                    }
+                } finally { resyncLater(platform); }
+            });
+        }
         if (!managedEntities.has(entityId)) return originalAdd.call(this, entityId, command, handler);
         const platform = owners.get(this.matterbridge);
         if (!platform) throw new Error('PcControl state sync was not initialized.');
@@ -134,7 +162,7 @@ export function installStateSync(Platform, MutableDevice, OnOff) {
     };
     Platform.prototype.updateHandler = async function (...args) {
         await originalUpdate.apply(this, args);
-        if (stateSensors.has(args[1]) || managedEntities.has(args[1])) await sync(this);
+        if (stateSensors.has(args[1]) || managedEntities.has(args[1]) || seekLights.has(args[1])) await sync(this);
     };
     Platform.prototype.onShutdown = async function (...args) {
         const runtime = runtimes.get(this);

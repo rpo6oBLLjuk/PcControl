@@ -106,6 +106,22 @@ public class BrowserMediaRouterTests
     }
 
     [Theory]
+    [InlineData("backward-15")]
+    [InlineData("forward-100")]
+    public async Task VariableSeekRetainsSecondsWhenWindowsCannotSeek(string command)
+    {
+        var session = new Session { Supported = ["play", "pause"] };
+        var browserCalls = new List<string>();
+        var router = CreateRouter(session, (c, _) => {
+            browserCalls.Add(c);
+            return Task.FromResult(new MediaCommandResult(true, null, "Browser seek."));
+        });
+        Assert.True((await router.SendAsync(command)).Accepted);
+        Assert.Empty(session.Commands);
+        Assert.Equal(new[] { command }, browserCalls);
+    }
+
+    [Theory]
     [InlineData("ru.yandex.desktop.music")]
     [InlineData("MSEdge")]
     public async Task SystemSupportDeterminesRoutingForDesktopAndBrowserPlayers(string applicationId)

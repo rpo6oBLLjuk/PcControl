@@ -15,8 +15,8 @@
             return result;
         };
     }
-    const actions = { next: 'nexttrack', previous: 'previoustrack', play: 'play', pause: 'pause',
-        'forward-30': 'seekforward', 'backward-30': 'seekbackward' };
+    const actions = { next: 'nexttrack', previous: 'previoustrack', play: 'play', pause: 'pause' };
+    const seek = command => typeof command === 'string' ? /^(forward|backward)-(0|[1-9]\d?|100)$/.exec(command) : null;
     let selection;
     function mediaElements() {
         const roots = [document];
@@ -42,6 +42,8 @@
         return playing.length === 0 && elements.length === 1 ? elements[0] : null;
     }
     function actionFor(command, element) {
+        const offset = seek(command);
+        if (offset) return offset[1] === 'backward' ? 'seekbackward' : 'seekforward';
         return command === 'play-pause' ? (element ? element.paused ? 'play' : 'pause' : session?.playbackState === 'playing' ? 'pause' : 'play') : actions[command];
     }
     function probe(command) {
@@ -50,8 +52,10 @@
         const action = actionFor(command, media);
         const handler = handlers.get(action);
         const token = crypto.randomUUID();
-        selection = { command, media, handler, action, token, url: location.href, expires: Date.now() + 5000 };
-        const direct = ['play', 'pause', 'play-pause', 'forward-30', 'backward-30'].includes(command);
+        const offset = seek(command);
+        selection = { command, media, handler, action, seekSeconds: offset ? Number(offset[2]) : null,
+            token, url: location.href, expires: Date.now() + 5000 };
+        const direct = ['play', 'pause', 'play-pause'].includes(command) || !!offset;
         return { token, mediaCount: elements.length, playing: elements.some(e => !e.paused && !e.ended),
             hasHandler: !!handler, canExecute: !!action && (!!handler || direct && !!media) };
     }
@@ -67,9 +71,10 @@
         if (chosen.media && (!chosen.media.isConnected || selectedMedia(mediaElements()) !== chosen.media))
             return fail('ambiguous_media', 'Активный плеер изменился или их несколько.');
         try {
+            if (chosen.seekSeconds === 0) return { accepted: true, error: null, message: 'Перемотка на 0 секунд: позиция не изменена.' };
             if (chosen.handler) {
                 const details = { action: chosen.action };
-                if (['seekforward', 'seekbackward'].includes(chosen.action)) details.seekOffset = 30;
+                if (['seekforward', 'seekbackward'].includes(chosen.action)) details.seekOffset = chosen.seekSeconds;
                 // Do not fall back after calling a handler: it may have acted
                 // before rejecting. A second action could skip two episodes.
                 await Reflect.apply(chosen.handler, undefined, [details]);
@@ -83,7 +88,7 @@
                 const ranges = element.seekable;
                 if (!ranges?.length || !Number.isFinite(element.currentTime)) return fail('unsupported', 'Плеер не предоставляет диапазон перемотки.');
                 const current = element.currentTime;
-                const requested = current + (chosen.action === 'seekbackward' ? -30 : 30);
+                const requested = current + (chosen.action === 'seekbackward' ? -chosen.seekSeconds : chosen.seekSeconds);
                 let target;
                 let distance = Infinity;
                 for (let i = 0; i < ranges.length; i++) {

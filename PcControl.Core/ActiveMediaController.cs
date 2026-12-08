@@ -18,6 +18,8 @@ public sealed class ActiveMediaController(
         var normalized = MediaCommands.Normalize(command);
         if (normalized is null)
             return new(false, "invalid_command", "Unknown media command.");
+        if (MediaCommands.TryGetSeek(normalized, out _, out var seconds) && seconds == 0)
+            return new(true, null, "Zero-second seek; playback was not changed.");
 
         await _commands.WaitAsync(cancellationToken);
         try
@@ -27,7 +29,7 @@ public sealed class ActiveMediaController(
                 return new(false, "no_session", "Windows has no current media session.", MediaStatus.Empty);
 
             var status = await session.GetStatusAsync(cancellationToken);
-            if (!status.SupportedCommands.Contains(normalized))
+            if (!status.SupportedCommands.Contains(MediaCommands.Capability(normalized)))
                 return new(false, "unsupported", "The current player does not support this command.", status);
 
             var accepted = await session.ExecuteAsync(normalized, cancellationToken);
