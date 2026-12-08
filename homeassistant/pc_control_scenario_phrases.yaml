@@ -1,5 +1,5 @@
 # Phrase groups for existing Yandex scenarios. Not an HA package or Intents config.
-# Each scenario activates the same existing Matter button; icons are retained.
+# Existing Matter actions and icons are retained; seek brightness means seconds.
 buttons:
   pause:
     entity_id: script.pc_control_media_pause
@@ -71,3 +71,27 @@ buttons:
           - Включи прошлую серию
           - Включи прошлую серию на ПК
           - включи прошлую серию на компьютере
+  seek_forward:
+    entity_id: light.pc_control_seek_forward
+    icon: tv
+    brightness_pct: 30
+    scenarios:
+      - name: "Перемотка вперёд (1)"
+        phrases:
+          - Перемотай
+          - Перемотай вперёд
+          - Перемотай дальше
+          - Пропуск
+      - name: "Перемотка вперёд (2)"
+        phrases:
+          - Скип
+          - Скипни
+  seek_backward:
+    entity_id: light.pc_control_seek_backward
+    icon: tv
+    brightness_pct: 30
+    scenarios:
+      - name: "Перемотка назад"
+        phrases:
+          - Перемотай назад
+          - Откати
