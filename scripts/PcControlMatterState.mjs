@@ -3,7 +3,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const commandEntities = new Set([
-    'script.pc_control_media_next', 'script.pc_control_media_previous',
     'script.pc_control_media_pause', 'script.pc_control_media_play',
     'script.pc_control_media_forward_30',
     'script.pc_control_media_backward_30',

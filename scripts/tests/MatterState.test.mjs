@@ -109,9 +109,9 @@ test('media pulse survives HA events and the controller report interval before r
     const platform = createPlatform();
     const mutable = await configurePlatform(platform);
     try {
-        assert.equal(platform.matterbridgeDevices.get('script.pc_control_media_next').value, false);
+        assert.equal(platform.matterbridgeDevices.get('script.pc_control_episode_next').value, false);
         assert.equal(platform.matterbridgeDevices.get('script.pc_control_matter_speakers').value, true);
-        const next = 'script.pc_control_media_next';
+        const next = 'script.pc_control_episode_next';
         await mutable.handlers.get(`${next}:on`)();
         await mutable.handlers.get(`${next}:on`)();
         // The Matter server writes true only after returning from the handler.
@@ -217,7 +217,7 @@ test('new media commands extend their own pulse and failures also reset after re
     t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
     const platform = createPlatform();
     const mutable = await configurePlatform(platform);
-    const next = 'script.pc_control_media_next';
+    const next = 'script.pc_control_episode_next';
     const pause = 'script.pc_control_media_pause';
     try {
         await mutable.handlers.get(`${next}:on`)();

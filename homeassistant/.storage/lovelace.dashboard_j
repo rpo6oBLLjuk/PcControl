@@ -82,41 +82,6 @@
                       ]
                     },
                     {
-                      "type": "vertical-stack",
-                      "cards": [
-                        {
-                          "type": "heading",
-                          "heading": "Музыка",
-                          "icon": "mdi:music"
-                        },
-                        {
-                          "type": "grid",
-                          "columns": 2,
-                          "square": false,
-                          "cards": [
-                            {
-                              "type": "button",
-                              "name": "Предыдущий трек",
-                              "icon": "mdi:skip-previous",
-                              "tap_action": {
-                                "action": "call-service",
-                                "service": "script.pc_control_media_previous"
-                              }
-                            },
-                            {
-                              "type": "button",
-                              "name": "Следующий трек",
-                              "icon": "mdi:skip-next",
-                              "tap_action": {
-                                "action": "call-service",
-                                "service": "script.pc_control_media_next"
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
                       "type": "grid",
                       "columns": 2,
                       "square": false,
@@ -386,53 +351,6 @@
                       "tap_action": {
                         "action": "call-service",
                         "service": "script.pc_control_episode_next"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "sections",
-          "title": "Музыка",
-          "path": "music",
-          "icon": "mdi:music",
-          "subview": true,
-          "sections": [
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Музыка",
-                  "heading_style": "title",
-                  "icon": "mdi:music"
-                },
-                {
-                  "type": "grid",
-                  "columns": 2,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "entity": "script.pc_control_media_previous",
-                      "name": "Предыдущий трек",
-                      "icon": "mdi:skip-previous",
-                      "tap_action": {
-                        "action": "call-service",
-                        "service": "script.pc_control_media_previous"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "script.pc_control_media_next",
-                      "name": "Следующий трек",
-                      "icon": "mdi:skip-next",
-                      "tap_action": {
-                        "action": "call-service",
-                        "service": "script.pc_control_media_next"
                       }
                     }
                   ]

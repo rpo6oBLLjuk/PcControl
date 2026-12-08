@@ -62,32 +62,6 @@ script:
         target:
           entity_id: sensor.pc_control_media
 
-  pc_control_media_next:
-    alias: "Следующий трек ПК"
-    icon: mdi:skip-next
-    mode: queued
-    max: 100
-    sequence:
-      - action: script.turn_on
-        target:
-          entity_id: script.pc_control_media_command
-        data:
-          variables:
-            command: next
-
-  pc_control_media_previous:
-    alias: "Предыдущий трек"
-    icon: mdi:skip-previous
-    mode: queued
-    max: 100
-    sequence:
-      - action: script.turn_on
-        target:
-          entity_id: script.pc_control_media_command
-        data:
-          variables:
-            command: previous
-
   pc_control_media_pause:
     alias: "Пауза ПК"
     icon: mdi:pause

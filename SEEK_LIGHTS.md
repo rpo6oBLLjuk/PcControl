@@ -26,7 +26,7 @@ data:
   seconds: 15
 ```
 
-В `whiteList` Matterbridge прежние `script.pc_control_media_forward_30` и `script.pc_control_media_backward_30` заменены на `light.pc_control_seek_forward` и `light.pc_control_seek_backward`. Остальные 13 устройств и сопряжение сохраняются; полный набор по-прежнему содержит 15 устройств.
+В `whiteList` Matterbridge прежние `script.pc_control_media_forward_30` и `script.pc_control_media_backward_30` заменены на `light.pc_control_seek_forward` и `light.pc_control_seek_backward`. Вместе с остальными 11 устройствами полный набор содержит 13 устройств; сопряжение сохраняется. Следующий/предыдущий трек ПК доступны через кнопки серий, отдельные карточки треков удалены.
 
 [PcControlMatterState.mjs](scripts/PcControlMatterState.mjs) читает исходное значение каждой команды Matter LevelControl и переводит его шкалу 0–254 в 0–100 секунд с округлением. Так сохраняются повторные запросы с одинаковым числом и исключается повторная перемотка при получении отчёта о состоянии. Конвертация не обращается к длительности трека. Периодических таймеров или дополнительных фоновых опросов нет.
 
