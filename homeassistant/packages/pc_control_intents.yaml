@@ -1,0 +1,43 @@
+# Test entity exported by the existing Matter bridge, with real Windows mute state.
+template:
+  - switch:
+      - name: "Новый ПК"
+        default_entity_id: switch.pc_control_new_pc
+        unique_id: pc_control_new_pc
+        icon: mdi:desktop-tower
+        availability: >-
+          {{ is_number(states('sensor.pc_control_audio')) and
+             state_attr('sensor.pc_control_audio', 'currentDeviceId') is not none and
+             state_attr('sensor.pc_control_audio', 'isMuted') is not none }}
+        state: "{{ state_attr('sensor.pc_control_audio', 'isMuted') | bool(false) }}"
+        turn_on:
+          - action: script.pc_control_audio_command
+            data:
+              operation: mute
+              is_muted: true
+        turn_off:
+          - action: script.pc_control_audio_command
+            data:
+              operation: mute
+              is_muted: false
+
+# YandexStation supplies account authentication and speaker entity IDs.
+# Intents owns the cloud event connection; avoid a second updates stream.
+yandex_station:
+  cloud_updates: false
+  local_updates: false
+
+yandex_station_intents:
+  mode: websocket
+  # Synchronize explicitly after checking the account's managed scenario names.
+  autosync: false
+  intents:
+    Новый сценарий ПК:
+      extra_phrases:
+        - Новый ПК выключи звук
+        - Новый компьютер отключи звук
+        - Новый ПК включи беззвучный режим
+      action:
+        action: switch.turn_on
+        target:
+          entity_id: switch.pc_control_new_pc
