@@ -1,23 +1,23 @@
 namespace PcControl.Core;
 
-// A browser session identifies the application, not a tab. Once routed to the
-// extension, failures must never fall back to an unrelated Windows session.
-public sealed class BrowserMediaRouter(IMediaController system, Func<bool> isBrowserTarget,
+// ActiveMediaController checks the current Windows session inside its queue.
+// Only no_session/unsupported are returned before an execution attempt.
+public sealed class BrowserMediaRouter(IMediaController system,
     Func<string, CancellationToken, Task<MediaCommandResult>> sendToBrowser)
 {
-    public Task<MediaCommandResult> SendAsync(string? command, CancellationToken token = default)
+    public async Task<MediaCommandResult> SendAsync(string? command, CancellationToken token = default)
     {
         var normalized = MediaCommands.Normalize(command);
-        if (normalized is null) return Task.FromResult(new MediaCommandResult(false, "invalid_command", "Unknown media command."));
-        return normalized is MediaCommands.EpisodeNext or MediaCommands.EpisodePrevious || isBrowserTarget()
-            ? sendToBrowser(normalized, token) : system.SendAsync(normalized, token);
+        if (normalized is null) return new(false, "invalid_command", "Unknown media command.");
+        var systemCommand = normalized switch
+        {
+            MediaCommands.EpisodeNext => MediaCommands.Next,
+            MediaCommands.EpisodePrevious => MediaCommands.Previous,
+            _ => normalized
+        };
+        var result = await system.SendAsync(systemCommand, token);
+        // Never replay a rejected, timed-out or failed execution in the browser.
+        return !result.Accepted && result.Error is "no_session" or "unsupported"
+            ? await sendToBrowser(normalized, token) : result;
     }
-
-    public static bool IsChromiumApp(string? applicationId) => applicationId is not null &&
-        (applicationId.Equals("MSEdge", StringComparison.OrdinalIgnoreCase) ||
-         applicationId.Equals("Chrome", StringComparison.OrdinalIgnoreCase) ||
-         applicationId.Contains("msedge.exe", StringComparison.OrdinalIgnoreCase) ||
-         applicationId.Contains("chrome.exe", StringComparison.OrdinalIgnoreCase) ||
-         applicationId.StartsWith("Microsoft.MicrosoftEdge", StringComparison.OrdinalIgnoreCase) ||
-         applicationId.StartsWith("Chrome.", StringComparison.OrdinalIgnoreCase));
 }
