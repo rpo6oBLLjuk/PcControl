@@ -1,0 +1,37 @@
+# Phrase groups for existing Yandex scenarios. Not an HA package or Intents config.
+# Each scenario activates the same existing Matter button; icons are retained.
+buttons:
+  pause:
+    entity_id: script.pc_control_media_pause
+    icon: toggle
+    scenarios:
+      - name: "Пауза (1)"
+        phrases:
+          - Пауза на ПК
+          - Пауза на компьютере
+          - Стоп на ПК
+          - Стоп на компьютере
+      - name: "Пауза (2)"
+        phrases:
+          - Пауза фильма
+          - Пауза серии
+          - Останови фильм
+          - Останови серию
+      - name: "Пауза (3)"
+        phrases:
+          - Стоп фильм
+          - Стоп серия
+  resume:
+    entity_id: script.pc_control_media_play
+    icon: switch-off
+    scenarios:
+      - name: "Продолжение (1)"
+        phrases:
+          - Продолжи на ПК
+          - Продолжи на компьютере
+          - Включи фильм
+          - Включи серию
+      - name: "Продолжение (2)"
+        phrases:
+          - Продолжи фильм
+          - Продолжи серию
