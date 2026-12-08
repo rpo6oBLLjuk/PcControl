@@ -214,9 +214,7 @@ script:
 docker compose up -d
 ```
 
-Home Assistant откроется по адресу [http://localhost:8123](http://localhost:8123). Для медиаплеера добавьте ручную карточку из [pc_control_media_card.yaml.example](homeassistant/pc_control_media_card.yaml.example).
-
-Пакет `pc_control_computer.yaml` добавляет единый медиаплеер **«Компьютер»** (`media_player.pc_control_computer`): громкость, mute, пауза/продолжение, треки и выбор колонок/наушников в одной сущности. Он использует существующие сенсоры и очереди без дополнительного опроса. Для первого подключения перезапустите HA; затем откройте сущность или добавьте [карточку](homeassistant/pc_control_computer_card.yaml.example). Подробности — в [COMPUTER_MEDIA_PLAYER.md](COMPUTER_MEDIA_PLAYER.md). В Яндекс новая сущность автоматически не экспортируется.
+Home Assistant откроется по адресу [http://localhost:8123](http://localhost:8123). Медиакоманды доступны отдельными кнопками на панели управления ПК. Пакет `pc_control_media.yaml` добавляет сенсор состояния и скрипты команд; настройки голосовых фраз Intents описаны в [ALICE_INTENTS.md](ALICE_INTENTS.md).
 
 Внутри контейнера API доступен по адресу `http://host.docker.internal:39751`. Если соединение не устанавливается, проверьте адрес прослушивания `PcControl:ApiUrl` и правила Windows Firewall для подключения из Docker Desktop. При необходимости задайте `http://0.0.0.0:39751`, ограничив доступ доверенной сетью.
 
@@ -321,8 +319,7 @@ node --test .\scripts\tests\PageMediaActions.test.mjs
 | --- | --- |
 | [Локальная интеграция с Алисой](ALICE_LOCAL.md) | Matterbridge, сеть Windows, сопряжение и автозапуск |
 | [Управление медиаплеером](MEDIA_CONTROLS.md) | Архитектура медиакомпонента, команды и ограничения |
-| [Медиаплеер «Компьютер»](COMPUTER_MEDIA_PLAYER.md) | Объединение громкости, mute, воспроизведения и аудиовыходов в одну сущность HA |
-| [Тест Intents «Новый ПК»](ALICE_INTENTS.md) | Matter-выключатель звука и один голосовой сценарий с четырьмя фразами |
+| [Голосовые сценарии Intents](ALICE_INTENTS.md) | Управление существующими кнопками из словаря голосовых фраз |
 | [Серии в браузере](BROWSER_EPISODES.md) | Установка расширения, выбор вкладки и поиск элементов навигации |
 | [Второй монитор](MONITOR_CONTROL.md) | Переключатель видеосигнала, восстановление раскладки и настройка целевого дисплея |
 | [Служба Windows](WINDOWS_SERVICE.md) | Установка, настройка токена и удаление службы |
