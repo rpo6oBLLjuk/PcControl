@@ -1,4 +1,6 @@
-# Local Matter entities. The existing REST commands retain the API credentials.
+# Home Assistant audio, media and shutdown entities. Yandex Smart Home uses
+# these scripts as actions; the current Matterbridge whitelist keeps only seek lights.
+# The older REST commands retain the API credentials.
 # Yandex accepts dimmable lights, but not a general-purpose Matter volume control.
 template:
   - light:

@@ -1,4 +1,4 @@
-# Read-only state for the existing Matter command identities.
+# Read-only state for the existing PcControl entities and Yandex Smart Home.
 sensor:
   # A unique ID is required for matterbridge-hass to receive attribute changes.
   # The older audio sensor may not have an entity-registry entry.

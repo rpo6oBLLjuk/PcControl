@@ -1,13 +1,16 @@
-# Yandex Smart Home (Yaha Cloud) exposes only the PC media player.
-# The existing local Matter entities and Matterbridge whitelist remain separate.
+# Yandex Smart Home (Yaha Cloud) exports the PC media receiver and YSH controls.
+# Migrated Matter entities are excluded from the Matterbridge whitelist; only seek lights remain.
 yandex_smart_home:
   filter:
     include_entities:
       - media_player.pc_control_computer
+      - switch.pc_control_second_monitor
+      - switch.pc_control_shutdown_timer
+      - script.pc_control_matter_shutdown_now
   entity_config:
     media_player.pc_control_computer:
       name: Компьютер
-      type: media_device.tv
+      type: media_device.receiver
       features:
         - volume_mute
         - volume_set
@@ -22,3 +25,30 @@ yandex_smart_home:
             - Колонки
           two:
             - Наушники
+    switch.pc_control_second_monitor:
+      name: Второй монитор
+      type: switch
+    switch.pc_control_shutdown_timer:
+      name: Выключение с задержкой
+      type: switch
+    script.pc_control_matter_shutdown_now:
+      name: Выключить сразу
+      type: other
+
+template:
+  # On while a delayed shutdown is scheduled; turning it off cancels it.
+  - switch:
+      - name: "Выключение с задержкой"
+        default_entity_id: switch.pc_control_shutdown_timer
+        unique_id: pc_control_shutdown_timer
+        icon: mdi:power-sleep
+        availability: "{{ has_value('sensor.pc_control_shutdown') }}"
+        state: "{{ is_state('sensor.pc_control_shutdown', 'scheduled') }}"
+        turn_on:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_matter_shutdown
+        turn_off:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_matter_cancel_shutdown
