@@ -28,7 +28,116 @@ sensor:
     scan_interval: 15
     timeout: 12
 
+# One media player for Home Assistant and Yandex Smart Home. It reads the
+# existing 15-second REST sensors and reuses the same command queues.
+template:
+  - media_player:
+      - name: "Компьютер"
+        default_entity_id: media_player.pc_control_computer
+        unique_id: pc_control_computer
+        device_class: tv
+        availability: >-
+          {{ has_value('sensor.pc_control_media') and
+             has_value('sensor.pc_control_audio') and
+             state_attr('sensor.pc_control_audio', 'currentDeviceId') is not none and
+             state_attr('sensor.pc_control_audio', 'isMuted') is not none }}
+        state: >-
+          {% set status = states('sensor.pc_control_media') %}
+          {{ status if state_attr('sensor.pc_control_media', 'hasSession') | bool(false)
+                        and status in ['playing', 'paused'] else 'idle' }}
+        app_id: "{{ state_attr('sensor.pc_control_media', 'applicationId') or '' }}"
+        media_title: "{{ state_attr('sensor.pc_control_media', 'title') or '' }}"
+        media_artist: "{{ state_attr('sensor.pc_control_media', 'artist') or '' }}"
+        volume_level: >-
+          {{ ([0, ([states('sensor.pc_control_audio') | float(0), 100] | min)] | max) / 100 }}
+        is_volume_muted: "{{ state_attr('sensor.pc_control_audio', 'isMuted') | bool(false) }}"
+        source: >-
+          {% set devices = state_attr('sensor.pc_control_audio', 'devices') or [] %}
+          {% set current = state_attr('sensor.pc_control_audio', 'currentDeviceId') %}
+          {% set selected = devices | selectattr('id', 'equalto', current) | list %}
+          {% set alias = selected[0].get('alias') if selected else none %}
+          {% set names = {'speakers': 'Колонки', 'headphones': 'Наушники'} %}
+          {{ names.get(alias) if alias in names else none }}
+        source_list: >-
+          {% set devices = state_attr('sensor.pc_control_audio', 'devices') or [] %}
+          {% set aliases = devices | map(attribute='alias') | list %}
+          {{ (['Колонки'] if 'speakers' in aliases else []) +
+             (['Наушники'] if 'headphones' in aliases else []) }}
+        volume_set:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_audio_command
+            data:
+              variables:
+                operation: volume
+                volume: "{{ (volume_level | float * 100) | round(0) | int }}"
+        volume_mute:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_audio_command
+            data:
+              variables:
+                operation: mute
+                is_muted: "{{ is_volume_muted | bool }}"
+        select_source:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_computer_source
+            data:
+              variables:
+                source: "{{ source }}"
+        media_play:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_command
+            data:
+              variables:
+                command: play
+        media_pause:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_command
+            data:
+              variables:
+                command: pause
+        media_next_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_command
+            data:
+              variables:
+                # Try the Windows session first, then the active browser tab.
+                command: episode-next
+        media_previous_track:
+          - action: script.turn_on
+            target:
+              entity_id: script.pc_control_media_command
+            data:
+              variables:
+                command: episode-previous
+
 script:
+  pc_control_computer_source:
+    alias: PcControl computer audio source
+    mode: queued
+    max: 100
+    sequence:
+      - variables:
+          sources:
+            Колонки: speakers
+            Наушники: headphones
+      - if: "{{ source not in sources }}"
+        then:
+          - stop: "Unknown PcControl audio source: {{ source }}"
+            error: true
+      - action: script.turn_on
+        target:
+          entity_id: script.pc_control_audio_command
+        data:
+          variables:
+            operation: device
+            output_alias: "{{ sources[source] }}"
+
   pc_control_media_command:
     alias: PcControl media command queue
     mode: queued

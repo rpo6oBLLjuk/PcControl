@@ -1,0 +1,24 @@
+# Yandex Smart Home (Yaha Cloud) exposes only the PC media player.
+# The existing local Matter entities and Matterbridge whitelist remain separate.
+yandex_smart_home:
+  filter:
+    include_entities:
+      - media_player.pc_control_computer
+  entity_config:
+    media_player.pc_control_computer:
+      name: Компьютер
+      type: media_device.tv
+      features:
+        - volume_mute
+        - volume_set
+        - next_previous_track
+        - select_source
+        - play_pause
+      # Only next/previous track is available, not direct channel numbers.
+      support_set_channel: false
+      modes:
+        input_source:
+          one:
+            - Колонки
+          two:
+            - Наушники
