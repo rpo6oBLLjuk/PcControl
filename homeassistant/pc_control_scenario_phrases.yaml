@@ -1,17 +1,12 @@
 # Phrase groups for existing Yandex scenarios. Not an HA package or Intents config.
-# Existing Matter actions and icons are retained; seek brightness means seconds.
-# Ownership prefixes affect display names only, never activation phrases.
+# PC scenarios now use Yandex Smart Home devices; seek lights retain Matter actions.
+# Seek brightness means seconds. Ownership prefixes affect display names only.
+# [Аудио] Пауза (1) was removed from the account and is not recreated.
 buttons:
   pause:
     entity_id: script.pc_control_media_pause
     icon: toggle
     scenarios:
-      - name: "[Аудио] Пауза (1)"
-        phrases:
-          - Пауза на ПК
-          - Пауза на компьютере
-          - Стоп на ПК
-          - Стоп на компьютере
       - name: "[Аудио] Пауза (2)"
         phrases:
           - Пауза фильма
@@ -200,7 +195,7 @@ devices:
           - Обогреватель на 24 градуса
           - Обогреватель тепло
 
-# Combined Yandex scenarios retain all their existing device actions.
+# Combined Yandex scenarios keep names, phrases and icons; PC actions use Yandex Smart Home, chandelier action is unchanged.
 modes:
   cinema:
     icon: sofa
