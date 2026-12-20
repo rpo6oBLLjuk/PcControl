@@ -22,6 +22,12 @@ buttons:
         phrases:
           - Стоп фильм
           - Стоп серия
+      - name: "[Аудио] Пауза (4)"
+        phrases:
+          - Фильм на паузу
+          - Останови фильм на ПК
+          - Останови фильм на компьютере
+          - Пауза фильм
   resume:
     entity_id: script.pc_control_media_play
     icon: switch-off
