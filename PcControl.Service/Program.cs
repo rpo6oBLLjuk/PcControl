@@ -26,4 +26,5 @@ var options = builder.Configuration
 builder.WebHost.UseUrls(options.ApiUrl);
 var app = builder.Build();
 app.MapServiceApi(options);
+app.MapAliceSkill(options);
 await app.RunAsync();
