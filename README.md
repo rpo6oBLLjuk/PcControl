@@ -43,10 +43,9 @@
 
 <p align="center">
   <img width="32%" alt="Дом с Алисой — подключённые через шлюз устройства" src="https://github.com/user-attachments/assets/d89c6e10-8735-4053-ab70-d99c4f9908c9" />
-  <img width="32%" alt="Дом с Алисой — управление и группировка" src="https://github.com/user-attachments/assets/ccf36ff7-0a12-49be-986b-fb8e1578699b" />
-  <img width="32%" alt="Дом с Алисой — использование устройств" src="https://github.com/user-attachments/assets/ccfc9576-a8d9-411a-b598-3482fa0c8693" />
+  <img width="32%" alt="Дом с Алисой — управление и группировка" src="https://github.com/user-attachments/assets/51413daf-975e-4a57-8ec1-25c8a6ffce4a" />
+  <img width="32%" alt="Дом с Алисой — использование параметризированных" src="https://github.com/user-attachments/assets/ccfc9576-a8d9-411a-b598-3482fa0c8693" />
 </p>
-
 
 ## Как это работает
 
